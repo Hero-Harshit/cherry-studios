@@ -33,14 +33,13 @@ export function IntroCurtain() {
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = window.innerWidth;
     const h = window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.scale(dpr, dpr);
+    canvas.width = w;
+    canvas.height = h;
+    ctx.imageSmoothingEnabled = false;
 
-    const tileSize = w < 760 ? 22 : 30;
+    const tileSize = w < 760 ? 20 : 28;
     const cols = Math.ceil(w / tileSize);
     const rows = Math.ceil(h / tileSize);
     const cx = w * 0.5;
@@ -52,15 +51,15 @@ export function IntroCurtain() {
       for (let c = 0; c < cols; c++) {
         const x = c * tileSize;
         const y = r * tileSize;
-        // Smooth radial-wave + organic random jitter
+        // Smooth cinematic radial-wave with subtle organic jitter
         const distNorm = Math.hypot(x + tileSize * 0.5 - cx, y + tileSize * 0.5 - cy) / maxDist;
-        const start = distNorm * 420 + Math.random() * 480;
-        const duration = 260 + Math.random() * 140;
+        const start = distNorm * 680 + Math.random() * 260;
+        const duration = 520 + Math.random() * 260;
         tiles.push({ x, y, start, duration });
       }
     }
 
-    const totalEnd = 1320;
+    const totalEnd = 1720;
     let raf = 0;
     const t0 = performance.now();
 
@@ -72,14 +71,15 @@ export function IntroCurtain() {
         const t = tiles[i];
         if (elapsed < t.start) {
           ctx.fillStyle = '#09070B';
-          ctx.fillRect(t.x, t.y, tileSize + 0.5, tileSize + 0.5);
+          ctx.fillRect(t.x, t.y, tileSize, tileSize);
         } else {
           const local = (elapsed - t.start) / t.duration;
           if (local < 1) {
-            // Smooth cubic ease-out alpha fade per square
-            const alpha = 1 - (1 - Math.pow(1 - local, 3));
+            // Smoothstep S-curve for silky cinematic dissolve
+            const smooth = local * local * (3 - 2 * local);
+            const alpha = 1 - smooth;
             ctx.fillStyle = `rgba(9, 7, 11, ${alpha.toFixed(3)})`;
-            ctx.fillRect(t.x, t.y, tileSize + 0.5, tileSize + 0.5);
+            ctx.fillRect(t.x, t.y, tileSize, tileSize);
           }
         }
       }

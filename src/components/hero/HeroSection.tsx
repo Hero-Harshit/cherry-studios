@@ -22,12 +22,17 @@ export function HeroSection() {
     const rect = card.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    const px = ((e.clientX - rect.left) / rect.width) * 100;
+    const py = ((e.clientY - rect.top) / rect.height) * 100;
 
-    // Subtle, barely noticeable 3D depth shift
+    // Subtle, barely noticeable 3D depth shift + velvet cursor spotlight
     card.style.setProperty('--hero-mx', `${(-nx * 14).toFixed(2)}px`);
     card.style.setProperty('--hero-my', `${(-ny * 10).toFixed(2)}px`);
     card.style.setProperty('--hero-rx', `${(ny * 1.4).toFixed(2)}deg`);
     card.style.setProperty('--hero-ry', `${(-nx * 1.8).toFixed(2)}deg`);
+    card.style.setProperty('--hero-spot-x', `${px.toFixed(2)}%`);
+    card.style.setProperty('--hero-spot-y', `${py.toFixed(2)}%`);
+    card.style.setProperty('--hero-spot-opacity', '1');
   };
 
   const handlePointerLeave = () => {
@@ -37,6 +42,7 @@ export function HeroSection() {
     card.style.setProperty('--hero-my', '0px');
     card.style.setProperty('--hero-rx', '0deg');
     card.style.setProperty('--hero-ry', '0deg');
+    card.style.setProperty('--hero-spot-opacity', '0');
   };
 
   return (
@@ -55,6 +61,8 @@ export function HeroSection() {
         </div>
         {/* Darkened inner border vignette for 3D depth */}
         <div className="hero-vignette" aria-hidden="true" />
+        {/* Faint warm rose-gold velvet cursor spotlight */}
+        <div className="hero-cursor-spotlight" aria-hidden="true" />
 
         {/* Layer 2: Subtle champagne-gold & rose pulsing halo rings behind the tree */}
         <div

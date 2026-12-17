@@ -12,6 +12,17 @@ const CANOPY_PETALS = [
   { left: '28%', top: '56%', size: 12, dx: '-36px', dy: '118px', rot: '105deg', dur: '5.9s', delay: '4.6s' },
 ];
 
+const GUST_PETALS = [
+  { left: '30%', top: '30%', size: 13, dx: '-95px', dy: '95px', rot: '145deg', dur: '1.45s', delay: '0ms' },
+  { left: '44%', top: '22%', size: 11, dx: '-70px', dy: '125px', rot: '-120deg', dur: '1.55s', delay: '40ms' },
+  { left: '58%', top: '24%', size: 14, dx: '-50px', dy: '110px', rot: '170deg', dur: '1.5s', delay: '70ms' },
+  { left: '70%', top: '34%', size: 12, dx: '-88px', dy: '85px', rot: '-95deg', dur: '1.4s', delay: '20ms' },
+  { left: '38%', top: '44%', size: 11, dx: '-105px', dy: '105px', rot: '115deg', dur: '1.6s', delay: '90ms' },
+  { left: '54%', top: '40%', size: 13, dx: '-64px', dy: '135px', rot: '-150deg', dur: '1.5s', delay: '50ms' },
+  { left: '66%', top: '48%', size: 10, dx: '-82px', dy: '115px', rot: '130deg', dur: '1.45s', delay: '110ms' },
+  { left: '24%', top: '48%', size: 12, dx: '-92px', dy: '92px', rot: '-110deg', dur: '1.55s', delay: '60ms' },
+];
+
 const GROW_DURATION = 2700;
 const CLUSTER_BLOOM_DURATION = 780;
 
@@ -30,6 +41,24 @@ export function HeroTreeModel() {
   const [introDone, setIntroDone] = useState(false);
   const [growStarted, setGrowStarted] = useState(false);
   const [settled, setSettled] = useState(false);
+  const [gustId, setGustId] = useState(0);
+
+  const gustRef = useRef({ amp: 0, phase: 0, lastAt: 0 });
+
+  const triggerGust = () => {
+    const now = performance.now();
+    if (now - gustRef.current.lastAt < 650) return;
+    gustRef.current.lastAt = now;
+    gustRef.current.amp = 1;
+    gustRef.current.phase = 0;
+    setGustId((id) => id + 1);
+  };
+
+  useEffect(() => {
+    if (gustId === 0) return;
+    const timer = setTimeout(() => setGustId(0), 1700);
+    return () => clearTimeout(timer);
+  }, [gustId]);
 
   // Sync cluster delays directly to the upward trunk-growth progress
   const clusterTimings = useMemo(() => {
@@ -172,14 +201,23 @@ export function HeroTreeModel() {
         current.y += (target.y - current.y) * 0.055;
 
         const t = (now - startTime) * 0.001;
-        const breezeZ = Math.sin(t * 0.75) * 1.15 + Math.sin(t * 1.35) * 0.4;
-        const swayY = Math.sin(t * 0.85) * 1.5;
-        const swayX = Math.cos(t * 0.65) * 0.8;
+        let gustZ = 0;
+        let gustY = 0;
+        if (gustRef.current.amp > 0.005) {
+          gustRef.current.phase += 0.12;
+          gustRef.current.amp *= 0.94;
+          gustZ = Math.sin(gustRef.current.phase) * 2.0 * gustRef.current.amp;
+          gustY = Math.sin(gustRef.current.phase * 0.8) * 2.6 * gustRef.current.amp;
+        }
 
-        const rotY = current.x * 7.2 + swayY;
-        const rotX = -current.y * 4.8 + swayX;
-        const shiftX = current.x * 11;
-        const shiftY = current.y * 7;
+        const breezeZ = Math.sin(t * 0.65) * 0.35 + Math.sin(t * 1.15) * 0.14 + gustZ;
+        const swayY = Math.sin(t * 0.75) * 0.5 + gustY;
+        const swayX = Math.cos(t * 0.55) * 0.25;
+
+        const rotY = current.x * 4.2 + swayY;
+        const rotX = -current.y * 2.8 + swayX;
+        const shiftX = current.x * 6;
+        const shiftY = 4 + Math.max(0, current.y * 3);
 
         tiltEl.style.transform = `perspective(1100px) translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${breezeZ.toFixed(2)}deg)`;
       }
@@ -199,12 +237,6 @@ export function HeroTreeModel() {
     <div
       ref={containerRef}
       className="pointer-events-none absolute inset-0 z-[3] h-full w-full overflow-hidden"
-      style={{
-        WebkitMaskImage:
-          'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 72%, rgba(0,0,0,0) 97%)',
-        maskImage:
-          'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 72%, rgba(0,0,0,0) 97%)',
-      }}
     >
       <div className="flex h-full w-full items-end justify-center lg:justify-end lg:pr-[3%]">
         <div
@@ -213,7 +245,7 @@ export function HeroTreeModel() {
           style={{
             containerType: 'size',
             transformStyle: 'preserve-3d',
-            transformOrigin: '50% 92%',
+            transformOrigin: '50% 100%',
           }}
         >
           {/* Soft warm ambient glow behind tree */}
@@ -227,15 +259,21 @@ export function HeroTreeModel() {
             }}
           />
 
-          {/* Exact 877:839 aspect stage so trunk, 32 blossom clusters, and full tree stay pixel-locked */}
+          {/* Exact 877:839 aspect stage so trunk, 64 blossom clusters, and full tree stay pixel-locked */}
           <div
             ref={treeStageRef}
-            className="relative"
+            onPointerEnter={triggerGust}
+            onClick={triggerGust}
+            className="pointer-events-auto relative cursor-pointer"
             style={{
               width: 'min(100cqw, calc(100cqh * 877 / 839))',
               height: 'min(100cqh, calc(100cqw * 839 / 877))',
-              transformOrigin: '50% 94%',
+              transformOrigin: '50% 100%',
               transform: 'translateZ(20px)',
+              WebkitMaskImage:
+                'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 78%, rgba(0,0,0,0) 93%)',
+              maskImage:
+                'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 78%, rgba(0,0,0,0) 93%)',
             }}
           >
             {/* Trunk & branches growing up from roots */}
@@ -270,9 +308,8 @@ export function HeroTreeModel() {
                     alt=""
                     decoding="async"
                     fetchPriority="high"
-                    className={`tree-cluster-bud absolute select-none ${
-                      growStarted ? 'tree-cluster-bud--active' : ''
-                    }`}
+                    className={`tree-cluster-bud absolute select-none ${growStarted ? 'tree-cluster-bud--active' : ''
+                      }`}
                     style={
                       {
                         left: `${cluster.leftPct}%`,
@@ -303,6 +340,37 @@ export function HeroTreeModel() {
                 className="h-full w-full select-none object-contain drop-shadow-[0_24px_38px_rgba(20,8,16,0.55)]"
               />
             </div>
+
+            {/* Interactive wind-gust petal burst on hover or click */}
+            {gustId > 0 && (
+              <div key={gustId} className="pointer-events-none absolute inset-0 z-20" aria-hidden="true">
+                {GUST_PETALS.map((petal, idx) => (
+                  <svg
+                    key={idx}
+                    viewBox="0 0 24 24"
+                    className="gust-petal-burst pointer-events-none absolute"
+                    style={
+                      {
+                        left: petal.left,
+                        top: petal.top,
+                        width: petal.size,
+                        height: petal.size,
+                        '--gust-dx': petal.dx,
+                        '--gust-dy': petal.dy,
+                        '--gust-rot': petal.rot,
+                        '--gust-dur': petal.dur,
+                        '--gust-delay': petal.delay,
+                      } as React.CSSProperties
+                    }
+                  >
+                    <path
+                      d="M12 2 C17 6 19 13 13 20 C9 17 6 10 12 2 Z"
+                      fill="#FBB8D0"
+                    />
+                  </svg>
+                ))}
+              </div>
+            )}
 
             {/* Lightweight shedding petals drifting off the canopy */}
             {CANOPY_PETALS.map((petal, idx) => (
@@ -335,16 +403,6 @@ export function HeroTreeModel() {
           </div>
         </div>
       </div>
-
-      {/* Soft atmospheric bottom blur veil */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 backdrop-blur-[6px]"
-        style={{
-          WebkitMaskImage: 'linear-gradient(to top, black 20%, transparent 100%)',
-          maskImage: 'linear-gradient(to top, black 20%, transparent 100%)',
-        }}
-      />
     </div>
   );
 }

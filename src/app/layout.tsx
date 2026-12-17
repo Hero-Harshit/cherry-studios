@@ -24,9 +24,9 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: 'We Make Ideas Bloom — Creative Digital Studio',
+  title: 'Cherry Studios',
   description:
-    'A creative digital studio crafting 3D animation, video production, and web experiences.',
+    'Cherry Studios — A creative digital studio crafting 3D animation, video production, and web experiences.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
