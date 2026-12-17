@@ -15,14 +15,14 @@ export function HeroSakuraRain() {
 
     const rain = new SakuraRain({
       container: host,
-      count: isMobile ? 42 : isTablet ? 80 : 135,
+      count: isMobile ? 18 : isTablet ? 30 : 48,
       speed: 0.78,
       wind: 0.18,
       size: isMobile ? [14, 28] : isTablet ? [16, 36] : [20, 44],
       colors: ['#F7C4D3', '#F0A2BD', '#FFF0F4', '#D982A2'],
       opacity: [0.55, 0.92],
       zIndex: 2,
-      interactive: true,
+      interactive: false,
       respectReducedMotion: true,
       autoStart: true,
     });

@@ -100,7 +100,12 @@ export function SakuraSculpture() {
   return (
     <div ref={containerRef} className="h-full w-full min-h-[260px]">
       {isVisible && (
-        <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.2, 3.4], fov: 38 }} gl={{ alpha: true }}>
+        <Canvas
+          frameloop={isVisible ? 'always' : 'demand'}
+          dpr={[1, 1.25]}
+          camera={{ position: [0, 0.2, 3.4], fov: 38 }}
+          gl={{ alpha: true, powerPreference: 'high-performance' }}
+        >
           <ambientLight intensity={0.9} color="#ffe8f0" />
           <directionalLight position={[2, 4, 3]} intensity={1.4} color="#ffffff" />
           <pointLight position={[-2, -1, 2]} intensity={0.9} color="#e94f86" />

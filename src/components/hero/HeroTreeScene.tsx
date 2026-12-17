@@ -74,9 +74,10 @@ export function HeroTreeScene() {
     <div ref={containerRef} className="relative h-full w-full min-h-[340px] md:min-h-[480px]">
       {isVisible && (
         <Canvas
-          dpr={[1, 1.5]}
+          frameloop={isVisible ? 'always' : 'demand'}
+          dpr={[1, 1.25]}
           camera={{ position: [0, 0.45, 4.2], fov: 40 }}
-          gl={{ antialias: true, alpha: true }}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         >
           <ambientLight intensity={1.15} color="#fff2f7" />
           <directionalLight position={[3, 5, 4]} intensity={1.35} color="#fff8e8" />

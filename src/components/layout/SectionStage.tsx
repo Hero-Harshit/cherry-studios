@@ -25,6 +25,7 @@ export function SectionStage({
   return (
     <section
       id={id}
+      data-active="true"
       className={`section-stage ${variantClass} ${className}`}
       string="progress"
       string-id={stringId}

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import { Manrope, Cormorant_Garamond, Syne } from 'next/font/google';
+import { Manrope, Cormorant_Garamond, Fraunces } from 'next/font/google';
 import './globals.css';
 import { MotionRuntime } from '@/components/layout/MotionRuntime';
-import { StartAtBottom } from '@/components/layout/StartAtBottom';
 import { SakuraEffects } from '@/components/effects/SakuraEffects';
 import { IntroCurtain } from '@/components/layout/IntroCurtain';
 
@@ -11,10 +10,10 @@ const manrope = Manrope({
   subsets: ['latin'],
 });
 
-const syne = Syne({
+const syne = Fraunces({
   variable: '--font-syne',
   subsets: ['latin'],
-  weight: ['700', '800'],
+  weight: ['600', '700'],
 });
 
 const cormorant = Cormorant_Garamond({
@@ -38,10 +37,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     >
       <body className="min-h-screen">
         <IntroCurtain />
-        <MotionRuntime />
-        <StartAtBottom />
         <SakuraEffects />
         {children}
+        <MotionRuntime />
       </body>
     </html>
   );

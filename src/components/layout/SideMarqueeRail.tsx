@@ -1,14 +1,26 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useRef } from 'react';
 
 type SideMarqueeRailProps = {
   side: 'left' | 'right';
   text: string;
 };
 
-function RailChunk({ text, side }: { text: string; side: 'left' | 'right' }) {
+const PX_PER_SECOND = 140;
+
+function RailChunk({
+  text,
+  side,
+  chunkRef,
+}: {
+  text: string;
+  side: 'left' | 'right';
+  chunkRef?: React.RefObject<HTMLDivElement | null>;
+}) {
   const items = Array.from({ length: 10 });
   return (
-    <div className="flex shrink-0 flex-col items-center gap-8 pb-8">
+    <div ref={chunkRef} className="flex shrink-0 flex-col items-center gap-8 pb-8">
       {items.map((_, idx) => (
         <div
           key={idx}
@@ -28,6 +40,23 @@ function RailChunk({ text, side }: { text: string; side: 'left' | 'right' }) {
 
 export function SideMarqueeRail({ side, text }: SideMarqueeRailProps) {
   const trackClass = side === 'left' ? 'side-rail-track-up' : 'side-rail-track-down';
+  const trackRef = useRef<HTMLDivElement>(null);
+  const chunkRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncSpeed = () => {
+      const track = trackRef.current;
+      const chunk = chunkRef.current;
+      if (!track || !chunk) return;
+      const h = chunk.offsetHeight;
+      if (h > 0) {
+        track.style.animationDuration = `${(h / PX_PER_SECOND).toFixed(2)}s`;
+      }
+    };
+
+    syncSpeed();
+    document.fonts?.ready.then(syncSpeed);
+  }, [text]);
 
   return (
     <aside
@@ -36,8 +65,8 @@ export function SideMarqueeRail({ side, text }: SideMarqueeRailProps) {
         side === 'left' ? 'left-2' : 'right-2'
       }`}
     >
-      <div className={`flex flex-col items-center ${trackClass}`}>
-        <RailChunk text={text} side={side} />
+      <div ref={trackRef} className={`flex flex-col items-center ${trackClass}`}>
+        <RailChunk text={text} side={side} chunkRef={chunkRef} />
         <RailChunk text={text} side={side} />
       </div>
     </aside>

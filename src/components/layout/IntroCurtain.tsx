@@ -14,8 +14,14 @@ export function IntroCurtain() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const markIntroDone = () => {
+      document.documentElement.setAttribute('data-intro-done', 'true');
+      window.dispatchEvent(new Event('intro:complete'));
       setDone(true);
+    };
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      markIntroDone();
       return;
     }
 
@@ -23,7 +29,7 @@ export function IntroCurtain() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      setDone(true);
+      markIntroDone();
       return;
     }
 
@@ -81,7 +87,7 @@ export function IntroCurtain() {
       if (elapsed < totalEnd) {
         raf = requestAnimationFrame(render);
       } else {
-        setDone(true);
+        markIntroDone();
       }
     };
 

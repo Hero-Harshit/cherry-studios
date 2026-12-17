@@ -27,11 +27,15 @@ export function MotionRuntime() {
     tune.use(StringLazy);
     tune.use(StringVideoAutoplay);
 
-    const raf = requestAnimationFrame(() => {
-      tune.start(60);
-    });
+    let raf = 0;
+    const timer = setTimeout(() => {
+      raf = requestAnimationFrame(() => {
+        tune.start(60);
+      });
+    }, 300);
 
     return () => {
+      clearTimeout(timer);
       cancelAnimationFrame(raf);
       tune.destroy();
     };
