@@ -1,4 +1,7 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useRef } from 'react';
+import { registerStage } from '@/lib/stage-active';
 
 type SectionStageProps = {
   id: string;
@@ -15,17 +18,26 @@ export function SectionStage({
   children,
   className = '',
 }: SectionStageProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    return registerStage(id, el);
+  }, [id]);
+
   const variantClass =
     variant === 'founders'
       ? 'section-stage--founders'
       : variant === 'hero'
-      ? 'section-stage--hero'
-      : '';
+        ? 'section-stage--hero'
+        : '';
 
   return (
     <section
+      ref={sectionRef}
       id={id}
-      data-active="true"
+      data-active={id === 'section-hero' ? 'true' : 'false'}
       className={`section-stage ${variantClass} ${className}`}
       string="progress"
       string-id={stringId}
@@ -34,4 +46,3 @@ export function SectionStage({
     </section>
   );
 }
-

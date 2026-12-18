@@ -4,7 +4,6 @@ import React, { useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { SectionStage } from '@/components/layout/SectionStage';
 import { HeroHeadline } from './HeroHeadline';
-import { StudioBadge } from './StudioBadge';
 import { SilverPill } from './SilverPill';
 import { scrollToSection } from '@/lib/scroll';
 
@@ -134,8 +133,6 @@ export function HeroSection() {
           <div className="flex flex-1 flex-col items-start justify-center gap-8 lg:flex-row lg:items-center lg:justify-between">
             {/* Left content column (~43% width) */}
             <div className="flex w-full flex-col items-start lg:w-[43%]">
-              <StudioBadge />
-
               <HeroHeadline />
 
               <p
@@ -150,17 +147,17 @@ export function HeroSection() {
                 <SilverPill
                   label="3D & MOTION"
                   startDelay={1480}
-                  onClick={() => scrollToSection('#section-hero')}
+                  onClick={() => scrollToSection('#section-3d')}
                 />
                 <SilverPill
                   label="VIDEO"
                   startDelay={1740}
-                  onClick={() => scrollToSection('#section-hero')}
+                  onClick={() => scrollToSection('#section-video')}
                 />
                 <SilverPill
                   label="WEB"
                   startDelay={1940}
-                  onClick={() => scrollToSection('#section-hero')}
+                  onClick={() => scrollToSection('#section-web')}
                 />
               </div>
             </div>
@@ -182,7 +179,7 @@ export function HeroSection() {
           string-id="hero-scroll-cta"
           string-strength="0.18"
           string-radius="120"
-          onClick={() => scrollToSection('#section-hero')}
+          onClick={() => scrollToSection('#section-3d')}
           className="magnetic-button inline-flex items-center gap-2.5 bg-transparent px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-white transition duration-200 hover:-translate-y-0.5 hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-white/40"
         >
           <span>SWIPE UP TO EXPLORE</span>

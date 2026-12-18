@@ -61,8 +61,8 @@ export function SideMarqueeRail({ side, text }: SideMarqueeRailProps) {
   return (
     <aside
       aria-hidden="true"
-      className={`animate-rail-in pointer-events-none fixed top-0 bottom-0 z-20 hidden w-8 overflow-hidden lg:flex items-start justify-center ${
-        side === 'left' ? 'left-2' : 'right-2'
+      className={`animate-rail-in pointer-events-none fixed top-0 bottom-0 z-20 hidden w-7 overflow-hidden lg:flex items-start justify-center ${
+        side === 'left' ? 'left-1.5' : 'right-1.5'
       }`}
     >
       <div ref={trackRef} className={`flex flex-col items-center ${trackClass}`}>

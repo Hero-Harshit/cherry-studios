@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TREE_BLOSSOM_CLUSTERS } from '@/data/tree-clusters';
+import { subscribeStageActive } from '@/lib/stage-active';
 
 const CANOPY_PETALS = [
   { left: '34%', top: '34%', size: 13, dx: '-46px', dy: '135px', rot: '125deg', dur: '5.4s', delay: '2.4s' },
@@ -165,71 +166,81 @@ export function HeroTreeModel() {
     return () => cancelAnimationFrame(raf);
   }, [introDone, trunkLoaded, treeLoaded, clusterTimings]);
 
-  // Rooted living breeze sway + 2.5D pointer tilt (paused when off-screen)
+  // Rooted living breeze sway + 2.5D pointer tilt (completely stopped when hero is inactive)
   useEffect(() => {
     const el = containerRef.current;
     const tiltEl = tiltRef.current;
     if (!el || !tiltEl) return;
 
-    let isVisible = true;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(el);
-
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
     const target = { x: 0, y: 0 };
     const current = { x: 0, y: 0 };
+    let isActive = false;
+    let raf = 0;
+    let elapsed = 0;
+    let lastTick = performance.now();
 
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
+      if (!isActive || e.pointerType === 'touch') return;
       target.x = (e.clientX / window.innerWidth - 0.5) * 2;
       target.y = (e.clientY / window.innerHeight - 0.5) * 2;
     };
 
-    window.addEventListener('pointermove', onMove, { passive: true });
-
-    let raf = 0;
-    const startTime = performance.now();
-
     const tick = (now: number) => {
-      if (isVisible && !reducedMotion) {
-        current.x += (target.x - current.x) * 0.055;
-        current.y += (target.y - current.y) * 0.055;
-
-        const t = (now - startTime) * 0.001;
-        let gustZ = 0;
-        let gustY = 0;
-        if (gustRef.current.amp > 0.005) {
-          gustRef.current.phase += 0.12;
-          gustRef.current.amp *= 0.94;
-          gustZ = Math.sin(gustRef.current.phase) * 2.0 * gustRef.current.amp;
-          gustY = Math.sin(gustRef.current.phase * 0.8) * 2.6 * gustRef.current.amp;
-        }
-
-        const breezeZ = Math.sin(t * 0.65) * 0.35 + Math.sin(t * 1.15) * 0.14 + gustZ;
-        const swayY = Math.sin(t * 0.75) * 0.5 + gustY;
-        const swayX = Math.cos(t * 0.55) * 0.25;
-
-        const rotY = current.x * 4.2 + swayY;
-        const rotX = -current.y * 2.8 + swayX;
-        const shiftX = current.x * 6;
-        const shiftY = 4 + Math.max(0, current.y * 3);
-
-        tiltEl.style.transform = `perspective(1100px) translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${breezeZ.toFixed(2)}deg)`;
+      if (!isActive) {
+        raf = 0;
+        return;
       }
+      const dt = Math.min(0.05, Math.max(0, (now - lastTick) * 0.001));
+      lastTick = now;
+      elapsed += dt;
+
+      current.x += (target.x - current.x) * 0.055;
+      current.y += (target.y - current.y) * 0.055;
+
+      let gustZ = 0;
+      let gustY = 0;
+      if (gustRef.current.amp > 0.005) {
+        gustRef.current.phase += 0.12;
+        gustRef.current.amp *= 0.94;
+        gustZ = Math.sin(gustRef.current.phase) * 2.0 * gustRef.current.amp;
+        gustY = Math.sin(gustRef.current.phase * 0.8) * 2.6 * gustRef.current.amp;
+      }
+
+      const breezeZ = Math.sin(elapsed * 0.65) * 0.35 + Math.sin(elapsed * 1.15) * 0.14 + gustZ;
+      const swayY = Math.sin(elapsed * 0.75) * 0.5 + gustY;
+      const swayX = Math.cos(elapsed * 0.55) * 0.25;
+
+      const rotY = current.x * 4.2 + swayY;
+      const rotX = -current.y * 2.8 + swayX;
+      const shiftX = current.x * 6;
+      const shiftY = 4 + Math.max(0, current.y * 3);
+
+      tiltEl.style.transform = `perspective(1100px) translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${breezeZ.toFixed(2)}deg)`;
+
       raf = requestAnimationFrame(tick);
     };
 
-    raf = requestAnimationFrame(tick);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    const unsub = subscribeStageActive('section-hero', (active) => {
+      isActive = active;
+      if (active) {
+        if (!raf) {
+          lastTick = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
 
     return () => {
-      observer.disconnect();
+      unsub();
       window.removeEventListener('pointermove', onMove);
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
     };
   }, []);
 

@@ -1,147 +1,183 @@
 'use client';
 
 /*
- * Adapted from 21st.dev Edge Blur Marquee Hero by Cycloto (MIT License)
- * https://docs.21st.dev/@cycloto/components/edge-blur-marquee-hero
- * Refactored to fit inside GlassSectionCard without nested 100vh sizing.
+ * Deep concave 3D cylindrical cinema wall:
+ * 3 rows of film frames glide left-to-right along an inward-curved arc,
+ * physically transforming (X, Z depth, scale, and Y-yaw) in 3D perspective.
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { VideoFrameItem } from '@/data/video-marquee';
+import { subscribeStageActive } from '@/lib/stage-active';
 
 export type EdgeBlurMarqueeHeroProps = {
   rowImages: VideoFrameItem[][];
-  headline?: string;
-  subheadline?: string;
-  buttonText?: string;
-  onButtonClick?: () => void;
 };
 
-export default function EdgeBlurMarqueeHero({
-  rowImages,
-  headline = 'STORIES IN MOTION.',
-  subheadline = 'From concept to final cut — we create visuals that tell powerful stories.',
-  buttonText = 'Watch our work',
-  onButtonClick,
-}: EdgeBlurMarqueeHeroProps) {
-  const [dragOffset, setDragOffset] = useState(0);
-  const dragging = useRef(false);
-  const startX = useRef(0);
+const CARDS_PER_ROW = 9;
+const ROW_SPEEDS = [0.052, 0.062, 0.048]; // normalized progress per second (left -> right)
+const ROW_OFFSETS = [0, 0.06, 0.03];
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    dragging.current = true;
-    startX.current = e.clientX - dragOffset;
-  };
+export default function EdgeBlurMarqueeHero({ rowImages }: EdgeBlurMarqueeHeroProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[][]>([[], [], []]);
 
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!dragging.current) return;
-    setDragOffset((e.clientX - startX.current) * 0.45);
-  };
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
 
-  const handlePointerUp = () => {
-    dragging.current = false;
-    setDragOffset(0);
-  };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let isActive = false;
+
+    const layoutFrames = (elapsedSec: number) => {
+      const w = host.clientWidth || 1200;
+      const h = host.clientHeight || 640;
+      // Spread across ~1.22x container width so outer wings flare right past the card edges
+      const halfSpanX = w * 0.54;
+      const maxPhi = 1.24; // ~71 deg half-arc for deep obvious concave curve
+      const depthAmp = Math.min(460, w * 0.42);
+      const zBias = 160;
+      const rowSpacing = h * 0.305;
+
+      for (let r = 0; r < 3; r++) {
+        const speed = reducedMotion ? 0 : ROW_SPEEDS[r];
+        const rowShift = ROW_OFFSETS[r];
+        const yBase = (r - 1) * rowSpacing;
+
+        for (let i = 0; i < CARDS_PER_ROW; i++) {
+          const el = cardRefs.current[r]?.[i];
+          if (!el) continue;
+
+          // p in [0, 1), wrapping seamlessly left -> right
+          const p = (i / CARDS_PER_ROW + rowShift + elapsedSec * speed) % 1;
+          // u in [-1, 1] (left edge -> center -> right edge)
+          const u = p * 2 - 1;
+          const phi = u * maxPhi;
+
+          // Concave cylindrical arc: edges close (+Z), center deeply recessed (-Z)
+          const x = Math.sin(phi) * halfSpanX;
+          const z = zBias - Math.cos(phi) * depthAmp;
+
+          // Positive rotateY on left (u < 0), negative rotateY on right (u > 0) faces inward
+          const yawDeg = (-phi * 180) / Math.PI;
+
+          // Subtle keystone tilt on top/bottom rows enhances the deep dome illusion
+          const pitchDeg = (r - 1) * -4.5 * Math.cos(phi);
+
+          // Fade cards cleanly at the very far wrap boundary (|u| > 0.94)
+          const edgeFade = Math.abs(u) > 0.92 ? Math.max(0, (1 - Math.abs(u)) / 0.08) : 1;
+
+          el.style.opacity = edgeFade.toFixed(3);
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${yBase.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${yawDeg.toFixed(2)}deg) rotateX(${pitchDeg.toFixed(2)}deg)`;
+        }
+      }
+    };
+
+    layoutFrames(0);
+    if (reducedMotion) {
+      return;
+    }
+
+    let raf = 0;
+    let elapsedSec = 0;
+    let lastTick = performance.now();
+
+    const tick = (now: number) => {
+      if (!isActive) {
+        raf = 0;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0, (now - lastTick) * 0.001));
+      lastTick = now;
+      elapsedSec += dt;
+      layoutFrames(elapsedSec);
+      raf = requestAnimationFrame(tick);
+    };
+
+    const unsub = subscribeStageActive('section-video', (active) => {
+      isActive = active;
+      if (active) {
+        if (!raf) {
+          lastTick = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
+
+    return () => {
+      unsub();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   return (
     <div
-      className="relative h-full w-full overflow-hidden rounded-2xl bg-[#111116] select-none"
-      style={{ touchAction: 'pan-y' }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
+      ref={hostRef}
+      aria-hidden="true"
+      className="pointer-events-none relative h-full w-full overflow-hidden bg-[#0D080B] select-none"
+      style={{
+        perspective: '420px',
+        perspectiveOrigin: '50% 48%',
+      }}
     >
-      {/* Three endless image rows */}
+      {/* 3D concave stage */}
       <div
-        className="flex h-full flex-col justify-center gap-3.5 py-4 transition-transform duration-300 ease-out"
-        style={{ transform: `translate3d(${dragOffset}px, 0, 0)` }}
+        className="relative flex h-full w-full items-center justify-center"
+        style={{ transformStyle: 'preserve-3d' }}
       >
-        {rowImages.map((row, rowIdx) => {
-          const reverse = rowIdx % 2 === 1;
-          const duplicated = [...row, ...row];
-          return (
-            <div key={rowIdx} className="relative flex w-full overflow-hidden">
+        {[0, 1, 2].map((rowIdx) => {
+          const sourceRow = rowImages[rowIdx % rowImages.length];
+          return Array.from({ length: CARDS_PER_ROW }).map((_, cardIdx) => {
+            const item = sourceRow[cardIdx % sourceRow.length];
+            return (
               <div
-                className="flex gap-4 whitespace-nowrap"
-                style={{
-                  animation: `${
-                    reverse ? 'marquee-row-right' : 'marquee-row-left'
-                  } ${28 + rowIdx * 4}s linear infinite`,
+                key={`${rowIdx}-${cardIdx}`}
+                ref={(node) => {
+                  if (!cardRefs.current[rowIdx]) cardRefs.current[rowIdx] = [];
+                  cardRefs.current[rowIdx][cardIdx] = node;
                 }}
+                className={`absolute h-28 w-44 overflow-hidden rounded-xl border border-[#F5D28A]/35 bg-gradient-to-br ${item.tone} shadow-[0_12px_30px_rgba(0,0,0,0.65)] will-change-transform sm:h-36 sm:w-56 lg:h-40 lg:w-64`}
+                style={{ transformStyle: 'preserve-3d' }}
               >
-                {duplicated.map((item, idx) => (
-                  <div
-                    key={`${item.id}-${idx}`}
-                    aria-label={item.alt}
-                    className={`relative flex h-28 w-44 shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#EBCB63]/20 bg-gradient-to-br ${item.tone} p-3 shadow-lg sm:h-32 sm:w-52`}
-                  >
-                    <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-widest text-[#EBCB63]/80">
-                      <span>{item.label}</span>
-                      <span>● REC</span>
-                    </div>
-                    <div className="text-[10px] text-[#F7F3F5]/65">{item.alt}</div>
-                  </div>
-                ))}
+                <img
+                  src={item.src}
+                  alt=""
+                  decoding="async"
+                  className="h-full w-full object-cover opacity-95"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(16,8,12,0.08) 0%, transparent 45%, rgba(12,6,10,0.45) 100%)',
+                  }}
+                />
               </div>
-            </div>
-          );
+            );
+          });
         })}
       </div>
 
-      {/* Edge blur & warm amber/pink vignette */}
+      {/* Deep radial center backdrop so middle typography pops clearly */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(90deg, #111116 0%, transparent 18%, transparent 82%, #111116 100%)',
+            'radial-gradient(ellipse 42% 58% at 50% 48%, rgba(11, 6, 9, 0.90) 0%, rgba(13, 7, 10, 0.52) 55%, rgba(10, 6, 8, 0.14) 85%, rgba(8, 5, 7, 0.78) 100%)',
         }}
       />
 
-      {/* Center backdrop + headline */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-        <div className="pointer-events-auto flex max-w-md flex-col items-center rounded-3xl border border-[#EBCB63]/25 bg-[#111116]/85 px-6 py-5 text-center shadow-2xl backdrop-blur-md">
-          <h3 className="text-xl font-extrabold tracking-tight text-[#FFF4F7] sm:text-2xl">
-            {headline}
-          </h3>
-          <p className="mt-1.5 text-xs text-[#D4C8CE] sm:text-sm">{subheadline}</p>
-          {onButtonClick && (
-            <button
-              type="button"
-              onClick={onButtonClick}
-              className="mt-4 rounded-full bg-[#EBCB63] px-5 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#15110A] transition hover:bg-[#f6dc84] focus:outline-none focus:ring-2 focus:ring-white"
-            >
-              {buttonText}
-            </button>
-          )}
-        </div>
-      </div>
-
-      <style jsx>{`
-        @keyframes marquee-row-left {
-          0% {
-            transform: translateX(0%);
-          }
-          100% {
-            transform: translateX(-50%);
-          }
-        }
-        @keyframes marquee-row-right {
-          0% {
-            transform: translateX(-50%);
-          }
-          100% {
-            transform: translateX(0%);
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          div {
-            animation: none !important;
-          }
-        }
-      `}</style>
+      {/* Left/right outer soft edge shadow + golden warm side rim */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(10, 6, 8, 0.72) 0%, transparent 14%, transparent 86%, rgba(10, 6, 8, 0.72) 100%)',
+        }}
+      />
     </div>
   );
 }
-

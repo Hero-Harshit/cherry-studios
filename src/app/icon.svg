@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="cherryA" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FF9EB8" />
+      <stop offset="45%" stop-color="#E6396F" />
+      <stop offset="100%" stop-color="#8A1038" />
+    </radialGradient>
+    <radialGradient id="cherryB" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFADC4" />
+      <stop offset="45%" stop-color="#EE4A7E" />
+      <stop offset="100%" stop-color="#961440" />
+    </radialGradient>
+  </defs>
+  <!-- Stems -->
+  <path
+    d="M22 36 Q28 18 39 9 M44 38 Q42 22 39 9"
+    fill="none"
+    stroke="#6E8F58"
+    stroke-width="3.6"
+    stroke-linecap="round"
+  />
+  <!-- Leaf -->
+  <path
+    d="M39 9 Q52 7 56 17 Q44 21 39 9 Z"
+    fill="#82B366"
+  />
+  <!-- Left cherry -->
+  <circle cx="21" cy="43" r="13.5" fill="url(#cherryA)" />
+  <ellipse cx="16.5" cy="38" rx="3.2" ry="2" transform="rotate(-30 16.5 38)" fill="rgba(255,255,255,0.65)" />
+  <!-- Right cherry -->
+  <circle cx="43" cy="45" r="13.5" fill="url(#cherryB)" />
+  <ellipse cx="38.5" cy="40" rx="3.2" ry="2" transform="rotate(-30 38.5 40)" fill="rgba(255,255,255,0.65)" />
+</svg>

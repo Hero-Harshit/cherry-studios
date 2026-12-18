@@ -1,0 +1,374 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { scrollToSection } from '@/lib/scroll';
+import { subscribeStageActive } from '@/lib/stage-active';
+
+const NAV_ITEMS = [
+  { id: 'section-hero', label: 'Home' },
+  { id: 'section-3d', label: '3D Models' },
+  { id: 'section-video', label: 'Video' },
+  { id: 'section-web', label: 'Web' },
+  { id: 'section-founders', label: 'Founders' },
+] as const;
+
+const CONNECT_LINKS = [
+  { label: 'GitHub', href: 'https://github.com/Hero-Harshit' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/heroharshit/' },
+] as const;
+
+const GOLDEN_GLASS_STYLE: React.CSSProperties = {
+  background:
+    'linear-gradient(135deg, rgba(250, 224, 158, 0.16) 0%, rgba(168, 122, 46, 0.14) 55%, rgba(62, 42, 12, 0.58) 100%)',
+  boxShadow:
+    'inset 0 1px 0 rgba(255, 240, 198, 0.36), 0 8px 30px rgba(229, 185, 102, 0.22), 0 10px 28px rgba(0, 0, 0, 0.45)',
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+};
+
+const GOLDEN_TEXT_STYLE: React.CSSProperties = {
+  color: '#FBE5A2',
+  textShadow: '0 1px 10px rgba(245, 204, 118, 0.35)',
+};
+
+function AnimatedPillText({ text, baseDelay = 0 }: { text: string; baseDelay?: number }) {
+  return (
+    <span className="inline-flex" aria-label={text}>
+      {text.split('').map((char, idx) => (
+        <span
+          key={idx}
+          aria-hidden="true"
+          className="nav-pill-letter inline-block"
+          style={{ '--letter-delay': `${baseDelay + idx * 42}ms` } as React.CSSProperties}
+        >
+          {char === ' ' ? '\u00A0' : char}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function GoldenNavbar() {
+  const [navExpanded, setNavExpanded] = useState(false);
+  const [connectExpanded, setConnectExpanded] = useState(false);
+  const [activeId, setActiveId] = useState<string>('section-hero');
+
+  const navRef = useRef<HTMLElement>(null);
+  const connectRef = useRef<HTMLDivElement>(null);
+  const navHoverRef = useRef(false);
+  const connectHoverRef = useRef(false);
+  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const connectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearNavTimer = () => {
+    if (navTimerRef.current) {
+      clearTimeout(navTimerRef.current);
+      navTimerRef.current = null;
+    }
+  };
+
+  const clearConnectTimer = () => {
+    if (connectTimerRef.current) {
+      clearTimeout(connectTimerRef.current);
+      connectTimerRef.current = null;
+    }
+  };
+
+  const scheduleNavMinimize = (delay = 3200) => {
+    clearNavTimer();
+    navTimerRef.current = setTimeout(() => {
+      if (!navHoverRef.current) setNavExpanded(false);
+    }, delay);
+  };
+
+  const scheduleConnectMinimize = (delay = 3200) => {
+    clearConnectTimer();
+    connectTimerRef.current = setTimeout(() => {
+      if (!connectHoverRef.current) setConnectExpanded(false);
+    }, delay);
+  };
+
+  // Sync active section highlight across all 5 pages
+  useEffect(() => {
+    const unsubs = NAV_ITEMS.map((item) =>
+      subscribeStageActive(item.id, (isActive) => {
+        if (isActive) setActiveId(item.id);
+      })
+    );
+    return () => {
+      unsubs.forEach((u) => u());
+    };
+  }, []);
+
+  // Auto-minimize left navbar on outside click, Escape, or page scroll
+  useEffect(() => {
+    if (!navExpanded) {
+      clearNavTimer();
+      return;
+    }
+    scheduleNavMinimize(4200);
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setNavExpanded(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNavExpanded(false);
+    };
+    const onScroll = () => {
+      if (!navHoverRef.current) setNavExpanded(false);
+    };
+
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      clearNavTimer();
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [navExpanded]);
+
+  // Auto-minimize right Connect pill on outside click, Escape, or page scroll
+  useEffect(() => {
+    if (!connectExpanded) {
+      clearConnectTimer();
+      return;
+    }
+    scheduleConnectMinimize(4200);
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (connectRef.current && !connectRef.current.contains(e.target as Node)) {
+        setConnectExpanded(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConnectExpanded(false);
+    };
+    const onScroll = () => {
+      if (!connectHoverRef.current) setConnectExpanded(false);
+    };
+
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      clearConnectTimer();
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [connectExpanded]);
+
+  const handleJump = (sectionId: string) => {
+    scrollToSection(`#${sectionId}`);
+    setNavExpanded(false);
+  };
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex justify-center px-[clamp(16px,3vw,48px)] sm:top-6">
+      <div className="flex w-full max-w-[1760px] items-center justify-between gap-3 lg:px-[28px]">
+        {/* Top-left collapsible Cherry Studios navbar */}
+        <nav
+          ref={navRef}
+          aria-label="Primary studio navigation"
+          onPointerEnter={() => {
+            navHoverRef.current = true;
+            clearNavTimer();
+          }}
+          onPointerLeave={() => {
+            navHoverRef.current = false;
+            if (navExpanded) scheduleNavMinimize(2400);
+          }}
+          className="pointer-events-auto relative inline-flex max-w-full items-center rounded-full p-1 transition-all duration-300"
+        >
+          {/* Golden glow starting from 0 when border loop begins and completing with the border */}
+          <span
+            aria-hidden="true"
+            className="nav-pill-glow pointer-events-none absolute -inset-x-5 -inset-y-2.5 rounded-full blur-md"
+            style={
+              {
+                background:
+                  'radial-gradient(ellipse at center, rgba(245, 208, 128, 0.36) 0%, rgba(224, 178, 92, 0.14) 55%, transparent 78%)',
+                '--glow-delay': '520ms',
+              } as React.CSSProperties
+            }
+          />
+
+          {/* Frosted golden glass fill */}
+          <span
+            aria-hidden="true"
+            className="nav-pill-glass pointer-events-none absolute inset-0 rounded-full"
+            style={
+              {
+                ...GOLDEN_GLASS_STYLE,
+                '--glass-delay': '1050ms',
+              } as React.CSSProperties
+            }
+          />
+
+          {/* Looping golden border drawing smoothly around the pill */}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+          >
+            <rect
+              x="0.5"
+              y="0.5"
+              width="calc(100% - 1px)"
+              height="calc(100% - 1px)"
+              rx="22"
+              ry="22"
+              fill="none"
+              stroke="rgba(248, 218, 146, 0.72)"
+              strokeWidth="1.2"
+              pathLength={100}
+              className="nav-pill-border"
+              style={{ '--border-delay': '520ms' } as React.CSSProperties}
+            />
+          </svg>
+
+          <button
+            type="button"
+            aria-expanded={navExpanded}
+            onClick={() => setNavExpanded((prev) => !prev)}
+            className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-[13px] font-semibold tracking-[0.14em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60"
+            style={GOLDEN_TEXT_STYLE}
+          >
+            <AnimatedPillText text="Cherry Studios" baseDelay={0} />
+          </button>
+
+          <div
+            className={`relative z-10 flex items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              navExpanded ? 'max-w-[540px] pr-1 opacity-100' : 'max-w-0 opacity-0'
+            }`}
+          >
+            <span aria-hidden="true" className="mx-1.5 h-4 w-px shrink-0 bg-[#F8DA92]/35" />
+            <div className="flex flex-wrap items-center gap-1 sm:flex-nowrap">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeId === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    tabIndex={navExpanded ? 0 : -1}
+                    onClick={() => handleJump(item.id)}
+                    className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 ${
+                      isActive
+                        ? 'text-[#261804] shadow-[0_2px_12px_rgba(248,218,146,0.45)]'
+                        : 'text-[#FBE5A2]/85 hover:bg-[#FBE5A2]/15 hover:text-[#FFF3C9]'
+                    }`}
+                    style={
+                      isActive
+                        ? {
+                            background:
+                              'linear-gradient(135deg, #FFF2C6 0%, #F5D27A 55%, #D9A74A 100%)',
+                          }
+                        : undefined
+                    }
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </nav>
+
+        {/* Top-right collapsible Connect pill (GitHub & LinkedIn) */}
+        <div
+          ref={connectRef}
+          onPointerEnter={() => {
+            connectHoverRef.current = true;
+            clearConnectTimer();
+          }}
+          onPointerLeave={() => {
+            connectHoverRef.current = false;
+            if (connectExpanded) scheduleConnectMinimize(2400);
+          }}
+          className="pointer-events-auto relative inline-flex shrink-0 items-center rounded-full p-1 transition-all duration-300"
+        >
+          {/* Golden glow starting from 0 when border loop begins and completing with the border */}
+          <span
+            aria-hidden="true"
+            className="nav-pill-glow pointer-events-none absolute -inset-x-5 -inset-y-2.5 rounded-full blur-md"
+            style={
+              {
+                background:
+                  'radial-gradient(ellipse at center, rgba(245, 208, 128, 0.36) 0%, rgba(224, 178, 92, 0.14) 55%, transparent 78%)',
+                '--glow-delay': '520ms',
+              } as React.CSSProperties
+            }
+          />
+
+          {/* Frosted golden glass fill */}
+          <span
+            aria-hidden="true"
+            className="nav-pill-glass pointer-events-none absolute inset-0 rounded-full"
+            style={
+              {
+                ...GOLDEN_GLASS_STYLE,
+                '--glass-delay': '1050ms',
+              } as React.CSSProperties
+            }
+          />
+
+          {/* Looping golden border drawing smoothly around the pill */}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+          >
+            <rect
+              x="0.5"
+              y="0.5"
+              width="calc(100% - 1px)"
+              height="calc(100% - 1px)"
+              rx="22"
+              ry="22"
+              fill="none"
+              stroke="rgba(248, 218, 146, 0.72)"
+              strokeWidth="1.2"
+              pathLength={100}
+              className="nav-pill-border"
+              style={{ '--border-delay': '520ms' } as React.CSSProperties}
+            />
+          </svg>
+
+          <div
+            className={`relative z-10 flex items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              connectExpanded ? 'max-w-[260px] pl-1 opacity-100' : 'max-w-0 opacity-0'
+            }`}
+          >
+            <div className="flex items-center gap-1 pr-1">
+              {CONNECT_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={connectExpanded ? 0 : -1}
+                  onClick={() => setConnectExpanded(false)}
+                  className="whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FBE5A2]/90 transition duration-200 hover:bg-[#FBE5A2]/15 hover:text-[#FFF3C9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={connectExpanded}
+            onClick={() => setConnectExpanded((prev) => !prev)}
+            className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-[13px] font-semibold tracking-[0.14em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60"
+            style={GOLDEN_TEXT_STYLE}
+          >
+            <AnimatedPillText text="Connect" baseDelay={140} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

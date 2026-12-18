@@ -27,20 +27,60 @@ export function MotionRuntime() {
     tune.use(StringLazy);
     tune.use(StringVideoAutoplay);
 
-    let raf = 0;
-    const timer = setTimeout(() => {
-      raf = requestAnimationFrame(() => {
-        tune.start(60);
+    let destroyed = false;
+    let started = false;
+    let raf1 = 0;
+    let raf2 = 0;
+    let idleId: number | null = null;
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const beginTune = () => {
+      if (destroyed || started) return;
+      started = true;
+      // Double-rAF after load + intro guarantees React 19 selective hydration has finished
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          if (!destroyed) tune.start(60);
+        });
       });
-    }, 300);
+    };
+
+    const scheduleAfterLoad = () => {
+      if (destroyed || started) return;
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(beginTune, { timeout: 600 });
+      } else {
+        fallbackTimer = setTimeout(beginTune, 120);
+      }
+    };
+
+    const waitUntilReady = () => {
+      if (document.readyState === 'complete') {
+        scheduleAfterLoad();
+      } else {
+        window.addEventListener('load', scheduleAfterLoad, { once: true });
+      }
+    };
+
+    if (document.documentElement.getAttribute('data-intro-done') === 'true') {
+      waitUntilReady();
+    } else {
+      window.addEventListener('intro:complete', waitUntilReady, { once: true });
+    }
 
     return () => {
-      clearTimeout(timer);
-      cancelAnimationFrame(raf);
-      tune.destroy();
+      destroyed = true;
+      window.removeEventListener('intro:complete', waitUntilReady);
+      window.removeEventListener('load', scheduleAfterLoad);
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer !== null) clearTimeout(fallbackTimer);
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      if (started) tune.destroy();
     };
   }, []);
 
   return null;
 }
-

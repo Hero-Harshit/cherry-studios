@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 type AccessibleModalProps = {
@@ -9,6 +10,7 @@ type AccessibleModalProps = {
   title: string;
   subtitle?: string;
   accent?: 'pink' | 'amber' | 'green';
+  maxWidthClass?: string;
   children: React.ReactNode;
 };
 
@@ -18,18 +20,98 @@ export function AccessibleModal({
   title,
   subtitle,
   accent = 'pink',
+  maxWidthClass = 'max-w-2xl',
   children,
 }: AccessibleModalProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+
+    const html = document.documentElement;
+    const body = document.body;
+    const lockedY = window.scrollY;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyPaddingRight = body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - html.clientWidth;
+
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const scroller = scrollRef.current;
+      if (scroller && scroller.contains(e.target as Node)) {
+        if (scroller.scrollHeight > scroller.clientHeight) {
+          scroller.scrollTop += e.deltaY;
+        }
+      }
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+
+    const onTouchMove = (e: TouchEvent) => {
+      const scroller = scrollRef.current;
+      if (!scroller || !scroller.contains(e.target as Node)) {
+        e.preventDefault();
+      }
+      e.stopPropagation();
+    };
+
+    const onWindowScroll = () => {
+      if (window.scrollY !== lockedY) {
+        window.scrollTo(0, lockedY);
+      }
+    };
+
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+      if (scrollKeys.includes(e.key)) {
+        const scroller = scrollRef.current;
+        if (scroller && scroller.scrollHeight > scroller.clientHeight) {
+          const step =
+            e.key === 'ArrowDown'
+              ? 80
+              : e.key === 'ArrowUp'
+              ? -80
+              : e.key === 'PageDown' || e.key === ' '
+              ? scroller.clientHeight * 0.8
+              : e.key === 'PageUp'
+              ? -scroller.clientHeight * 0.8
+              : e.key === 'Home'
+              ? -scroller.scrollHeight
+              : scroller.scrollHeight;
+          scroller.scrollTop += step;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    window.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    window.addEventListener('keydown', handleKey, { capture: true });
+
+    return () => {
+      window.removeEventListener('wheel', onWheel, { capture: true });
+      window.removeEventListener('touchmove', onTouchMove, { capture: true });
+      window.removeEventListener('scroll', onWindowScroll);
+      window.removeEventListener('keydown', handleKey, { capture: true });
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+      body.style.paddingRight = prevBodyPaddingRight;
+    };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   const accentBorder =
     accent === 'amber'
@@ -38,19 +120,19 @@ export function AccessibleModal({
       ? 'border-[#A7D17B]/40'
       : 'border-[#F3A7C4]/40';
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-center justify-center overscroll-none bg-black/78 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className={`relative w-full max-w-2xl rounded-3xl border ${accentBorder} bg-[#111116]/95 p-6 text-[#F7F3F5] shadow-2xl`}
+        className={`relative flex max-h-[88vh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-3xl border ${accentBorder} bg-[#140d13]/95 p-6 text-[#F7F3F5] shadow-[0_24px_80px_rgba(0,0,0,0.85)]`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-start justify-between gap-4">
+        <div className="mb-4 flex shrink-0 items-start justify-between gap-4">
           <div>
             <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
             {subtitle && <p className="mt-1 text-sm text-[#B7AEB4]">{subtitle}</p>}
@@ -64,9 +146,15 @@ export function AccessibleModal({
             <X className="h-4 w-4" />
           </button>
         </div>
-        {children}
+
+        <div
+          ref={scrollRef}
+          className="cherry-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1.5"
+        >
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
-
