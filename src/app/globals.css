@@ -175,31 +175,68 @@ body {
 @media (max-width: 760px) {
   .studio-page {
     padding-inline: 10px;
-    padding-top: 64px;
-    padding-bottom: 14px;
+    padding-top: max(68px, calc(env(safe-area-inset-top) + 60px));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent;
   }
 
   .deck-viewport {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
   }
 
   .section-stage {
     min-height: auto;
-    padding: 6px 0;
+    padding: 4px 0;
     position: relative;
+  }
+
+  .section-stage--hero {
+    min-height: calc(100svh - max(68px, calc(env(safe-area-inset-top) + 60px)) - 12px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .section-card,
   .hero-card {
     width: calc(100vw - 20px);
-    min-height: 540px;
+    min-height: auto;
     height: auto;
-    border-radius: 24px;
+    border-radius: 26px;
     transform: none;
     opacity: 1;
     filter: none;
+  }
+
+  .hero-card {
+    min-height: min(80svh, 660px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .glass-card {
+    backdrop-filter: blur(8px) saturate(110%);
+    -webkit-backdrop-filter: blur(8px) saturate(110%);
+  }
+
+  .hero-letter-word {
+    --letter-h: clamp(1.9rem, 9.2vw, 2.85rem);
+  }
+
+  .hero-letter-bloom {
+    --letter-h: clamp(2.15rem, 10.4vw, 3.15rem);
+  }
+}
+
+@media (min-width: 761px) {
+  .hero-letter-word {
+    --letter-h: clamp(2.9rem, 5.15vw, 5.25rem);
+  }
+
+  .hero-letter-bloom {
+    --letter-h: clamp(3.05rem, 5.3vw, 5.45rem);
   }
 }
 
@@ -539,6 +576,18 @@ html[data-intro-done="true"] .section-stage[data-active="true"] .reveal-item {
     opacity: 1;
     transform: none;
     filter: none;
+  }
+
+  /* Keep silver pills crisp and immediately readable on mobile */
+  .studio-badge-letter,
+  .studio-badge-glass,
+  .studio-badge-glow,
+  .studio-badge-border {
+    animation: none !important;
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+    transform: none !important;
+    filter: none !important;
   }
 }
 

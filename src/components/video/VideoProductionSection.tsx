@@ -24,8 +24,18 @@ export function VideoProductionSection() {
           <EdgeBlurMarqueeHero rowImages={VIDEO_ROW_IMAGES} />
         </div>
 
+        {/* Center readability scrim so mobile copy stays razor sharp over moving film wall */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] sm:opacity-40"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(13, 8, 11, 0.72) 0%, rgba(13, 8, 11, 0.32) 56%, transparent 88%)',
+          }}
+        />
+
         {/* Centered foreground hero content + bottom cinema timeline */}
-        <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-8 text-center sm:px-10 sm:py-10 lg:py-12">
+        <div className="relative z-10 flex min-h-[500px] h-full flex-col items-center justify-between gap-8 px-4 py-7 text-center sm:min-h-0 sm:gap-0 sm:px-10 sm:py-10 lg:py-12">
           <div aria-hidden="true" className="h-1" />
 
           {/* Centerpiece Headline + CTA */}
@@ -51,7 +61,7 @@ export function VideoProductionSection() {
               </svg>
             </div>
 
-            <h2 className="flex flex-col items-center font-sans text-[clamp(2.35rem,4.4vw,3.9rem)] font-extrabold leading-[0.98] tracking-[-0.02em]">
+            <h2 className="flex flex-col items-center font-sans text-[clamp(2.05rem,9.2vw,3.9rem)] font-extrabold leading-[0.98] tracking-[-0.02em]">
               <span className="block text-[#FFFFFF] drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)]">
                 <BlurText text="VIDEO" delay={80} stepDelay={65} />
               </span>
@@ -95,7 +105,7 @@ export function VideoProductionSection() {
                 string-strength="0.2"
                 string-radius="120"
                 onClick={() => setModalOpen(true)}
-                className="magnetic-button inline-flex items-center gap-2.5 rounded-full border px-7 py-3 text-xs font-bold tracking-[0.06em] text-[#1A1008] transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-white"
+                className="magnetic-button inline-flex min-h-[44px] items-center gap-2.5 rounded-full border px-7 py-3 text-xs font-bold tracking-[0.06em] text-[#1A1008] transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-white"
                 style={{
                   background: 'linear-gradient(135deg, #FFF0D4 0%, #F5D59B 55%, #E3BA72 100%)',
                   borderColor: 'rgba(255, 245, 224, 0.78)',
@@ -132,7 +142,7 @@ export function VideoProductionSection() {
       >
         {selectedFrame && (
           <div className="mb-4 overflow-hidden rounded-2xl border border-[#EBCB63]/40 bg-[#140f12] shadow-xl">
-            <div className="relative aspect-[16/7] w-full overflow-hidden">
+            <div className="relative aspect-video w-full overflow-hidden sm:aspect-[16/7]">
               <img
                 src={selectedFrame.src}
                 alt={selectedFrame.alt}

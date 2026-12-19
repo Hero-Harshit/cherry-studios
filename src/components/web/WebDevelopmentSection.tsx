@@ -24,14 +24,14 @@ export function WebDevelopmentSection() {
           }}
         />
 
-        <div className="relative z-10 grid h-full grid-cols-1 items-center gap-8 p-7 sm:p-12 lg:grid-cols-12 lg:p-16">
+        <div className="relative z-10 grid h-full grid-cols-1 items-center gap-5 px-5 py-7 sm:gap-8 sm:p-12 lg:grid-cols-12 lg:p-16">
           {/* Left Copy */}
-          <div className="flex flex-col items-start lg:col-span-5">
+          <div className="flex flex-col items-center text-center lg:col-span-5 lg:items-start lg:text-left">
             <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#F4F8F2]/85 sm:text-xs">
               WEBSITE DESIGN &amp;
             </span>
             <h2
-              className="mt-2 font-sans text-[clamp(2.3rem,4.4vw,3.9rem)] font-extrabold leading-[0.98] tracking-[-0.02em]"
+              className="mt-2 font-sans text-[clamp(2rem,9.2vw,3.9rem)] font-extrabold leading-[0.98] tracking-[-0.02em]"
               style={{
                 color: '#F7A6C4',
                 textShadow: '0 4px 22px rgba(242, 165, 194, 0.32)',
@@ -40,14 +40,14 @@ export function WebDevelopmentSection() {
               <BlurText text="DEVELOPMENT" delay={100} stepDelay={40} animateBy="letters" />
             </h2>
             <p
-              className="reveal-item mt-4 max-w-sm text-sm leading-relaxed text-[#E3EBE0]/80 sm:text-base"
+              className="reveal-item mt-3.5 max-w-sm text-sm leading-relaxed text-[#E3EBE0]/80 sm:mt-4 sm:text-base"
               style={{ '--reveal-delay': '220ms' } as React.CSSProperties}
             >
               Beautiful, fast and functional web experiences that grow your brand.
             </p>
 
             {/* Silver service pills matching Pages 1 & 2 */}
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-2.5 lg:justify-start">
               <SilverPill label="UI / UX" startDelay={480} />
               <SilverPill label="FRONTEND" startDelay={720} />
               <SilverPill label="BACKEND" startDelay={960} />
@@ -64,7 +64,7 @@ export function WebDevelopmentSection() {
                 string-strength="0.18"
                 string-radius="120"
                 onClick={() => setModalOpen(true)}
-                className="magnetic-button mt-7 inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-white/[0.09] px-6 py-3 text-xs font-semibold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.14] focus:outline-none focus:ring-2 focus:ring-[#C5F075]"
+                className="magnetic-button mt-6 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/30 bg-white/[0.09] px-6 py-3 text-xs font-semibold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.14] focus:outline-none focus:ring-2 focus:ring-[#C5F075] sm:mt-7"
               >
                 <span>See Our Process</span>
                 <ArrowUpRight className="h-4 w-4 text-[#C5F075]" />
@@ -74,7 +74,7 @@ export function WebDevelopmentSection() {
 
           {/* Right: 3D Perspective Angled Browser Stack + Code Editor + Green Glow Ring */}
           <div
-            className="reveal-item relative flex h-[370px] w-full items-center justify-center sm:h-[430px] lg:col-span-7 lg:h-[490px]"
+            className="reveal-item relative flex h-[285px] w-full items-center justify-center overflow-hidden sm:h-[430px] sm:overflow-visible lg:col-span-7 lg:h-[490px]"
             style={{ '--reveal-delay': '240ms', perspective: '1150px' } as React.CSSProperties}
           >
             {/* Glowing lime-green orbital light ring */}
@@ -119,7 +119,7 @@ export function WebDevelopmentSection() {
 
             {/* 3D tilted window stack container */}
             <div
-              className="relative flex h-[310px] w-full max-w-[560px] items-center justify-center sm:h-[360px]"
+              className="relative flex h-[265px] w-full max-w-[560px] origin-center scale-[0.86] items-center justify-center sm:h-[360px] sm:scale-100"
               style={{
                 transformStyle: 'preserve-3d',
                 transform: 'rotateY(-13deg) rotateX(3deg)',
@@ -180,7 +180,7 @@ export function WebDevelopmentSection() {
               {/* Floating translucent </> badge at bottom-left of code window */}
               <div
                 aria-hidden="true"
-                className="animate-float-gentle absolute bottom-[8%] left-[1%] z-30 flex h-14 w-16 items-center justify-center rounded-2xl border border-white/35 bg-gradient-to-br from-[#F4A8C6]/35 via-white/15 to-[#C5F075]/25 text-base font-bold text-white shadow-[0_12px_30px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-lg"
+                className="animate-float-gentle absolute bottom-[6%] left-[0%] z-30 flex h-11 w-12 items-center justify-center rounded-2xl border border-white/35 bg-gradient-to-br from-[#F4A8C6]/35 via-white/15 to-[#C5F075]/25 text-xs font-bold text-white shadow-[0_12px_30px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-lg sm:bottom-[8%] sm:left-[1%] sm:h-14 sm:w-16 sm:text-base"
                 style={{ transform: 'translateZ(65px)' }}
               >
                 &lt;/&gt;
@@ -188,7 +188,7 @@ export function WebDevelopmentSection() {
 
               {/* Window 3 (Front Glass Showcase Browser using our existing cherry blossom assets!) */}
               <div
-                className="group relative z-20 ml-auto mt-14 w-[78%] overflow-hidden rounded-2xl border border-white/35 bg-[#190C13]/85 shadow-[0_28px_70px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 sm:w-[74%]"
+                className="group relative z-20 ml-auto mt-10 w-[82%] overflow-hidden rounded-2xl border border-white/35 bg-[#190C13]/85 shadow-[0_28px_70px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 sm:mt-14 sm:w-[74%]"
                 style={{ transform: 'translateZ(48px)' }}
               >
                 {/* Browser chrome */}
@@ -204,7 +204,7 @@ export function WebDevelopmentSection() {
                 </div>
 
                 {/* Live site hero preview inside browser using hero-sakura-background & hero-sakura-tree */}
-                <div className="relative flex min-h-[168px] items-center justify-between overflow-hidden px-4 py-5 sm:min-h-[192px] sm:px-6">
+                <div className="relative flex min-h-[146px] items-center justify-between overflow-hidden px-3.5 py-4 sm:min-h-[192px] sm:px-6 sm:py-5">
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 bg-cover bg-center opacity-80"
@@ -214,11 +214,11 @@ export function WebDevelopmentSection() {
                     }}
                   />
 
-                  <div className="relative z-10 max-w-[54%]">
-                    <h3 className="text-base font-bold leading-tight text-white sm:text-lg">
+                  <div className="relative z-10 max-w-[56%]">
+                    <h3 className="text-sm font-bold leading-tight text-white sm:text-lg">
                       Crafting Digital Experiences
                     </h3>
-                    <div className="mt-3 inline-flex rounded-full bg-[#A8D95F] px-3.5 py-1 text-[10px] font-bold text-[#0F180D] shadow-md">
+                    <div className="mt-2.5 inline-flex rounded-full bg-[#A8D95F] px-3 py-1 text-[9px] font-bold text-[#0F180D] shadow-md sm:mt-3 sm:px-3.5 sm:text-[10px]">
                       Get Started
                     </div>
                   </div>
@@ -228,7 +228,7 @@ export function WebDevelopmentSection() {
                     alt=""
                     aria-hidden="true"
                     decoding="async"
-                    className="pointer-events-none relative z-10 h-32 w-32 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)] sm:h-40 sm:w-40"
+                    className="pointer-events-none relative z-10 h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)] sm:h-40 sm:w-40"
                   />
                 </div>
               </div>

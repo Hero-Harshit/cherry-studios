@@ -252,7 +252,7 @@ export function HeroTreeModel() {
       <div className="flex h-full w-full items-end justify-center lg:justify-end lg:pr-[3%]">
         <div
           ref={tiltRef}
-          className="relative flex h-[78%] w-[88%] items-end justify-center will-change-transform sm:h-[84%] sm:w-[70%] lg:h-[92%] lg:w-[56%]"
+          className="relative flex h-[48%] w-[92%] items-end justify-center will-change-transform sm:h-[54%] sm:w-[72%] lg:h-[92%] lg:w-[56%]"
           style={{
             containerType: 'size',
             transformStyle: 'preserve-3d',

@@ -125,25 +125,39 @@ export function HeroSection() {
           </div>
         </div>
 
+        {/* Layer 2b: Subtle mobile champagne-rose halo behind bottom sakura tree */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] flex h-[48%] items-end justify-center overflow-hidden lg:hidden"
+        >
+          <div
+            className="mb-2 h-72 w-72 rounded-full opacity-75 blur-2xl sm:h-80 sm:w-80"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(244, 168, 198, 0.36) 0%, rgba(229, 201, 149, 0.16) 48%, transparent 74%)',
+            }}
+          />
+        </div>
+
         {/* Layer 3: Full-bleed 3D Cherry Tree Canvas (no box clipping) */}
         <HeroTreeModel />
 
         {/* Layer 4 & 5: Foreground layout */}
-        <div className="relative z-[4] flex h-full min-h-[inherit] flex-col justify-between px-7 pt-8 pb-4 sm:px-12 sm:pt-10 sm:pb-5 lg:px-[6.5%] lg:pt-12 lg:pb-6">
-          <div className="flex flex-1 flex-col items-start justify-center gap-8 lg:flex-row lg:items-center lg:justify-between">
-            {/* Left content column (~43% width) */}
-            <div className="flex w-full flex-col items-start lg:w-[43%]">
+        <div className="relative z-[4] flex h-full min-h-[inherit] flex-1 flex-col justify-between px-5 pt-7 pb-3 sm:px-10 sm:pt-10 sm:pb-5 lg:px-[6.5%] lg:pt-12 lg:pb-6">
+          <div className="flex flex-1 flex-col items-center justify-between gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+            {/* Left content column (~43% width on desktop, centered poster header on mobile) */}
+            <div className="flex w-full flex-col items-center text-center lg:w-[43%] lg:items-start lg:text-left">
               <HeroHeadline />
 
               <p
-                className="reveal-item mt-5 text-sm font-medium tracking-[0.06em] sm:text-base"
-                style={{ color: 'rgba(255, 241, 241, 0.78)', '--reveal-delay': '1280ms' } as React.CSSProperties}
+                className="reveal-item mt-3.5 text-xs font-medium tracking-[0.08em] sm:mt-5 sm:text-base"
+                style={{ color: 'rgba(255, 241, 241, 0.80)', '--reveal-delay': '1280ms' } as React.CSSProperties}
               >
                 Design • Animate • Edit • Develop
               </p>
 
               {/* Service pills */}
-              <div className="mt-7 flex flex-wrap gap-2.5">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:mt-7 sm:gap-2.5 lg:justify-start">
                 <SilverPill
                   label="3D & MOTION"
                   startDelay={1480}
@@ -162,8 +176,8 @@ export function HeroSection() {
               </div>
             </div>
 
-            {/* Right visual column (~48% width): spacer keeping left copy clear of full-bleed 3D tree */}
-            <div className="hero-model-slot pointer-events-none min-h-[220px] w-full lg:min-h-[420px] lg:w-[48%]" />
+            {/* Right visual column (~48% width on desktop, clean bottom tree stage on mobile) */}
+            <div className="hero-model-slot pointer-events-none min-h-[255px] w-full sm:min-h-[300px] lg:min-h-[420px] lg:w-[48%]" />
           </div>
         </div>
       </article>

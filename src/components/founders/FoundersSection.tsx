@@ -39,7 +39,7 @@ export function FoundersSection() {
           }}
         />
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-8 sm:px-12 sm:py-10 lg:px-14 lg:py-11">
+        <div className="relative z-10 flex h-full flex-col items-center justify-between px-4 py-6 sm:px-12 sm:py-10 lg:px-14 lg:py-11">
           {/* Top-center glowing 4-point star flare + THE FOUNDERS */}
           <div className="reveal-item flex flex-col items-center text-center" style={{ '--reveal-delay': '80ms' } as React.CSSProperties}>
             <div className="relative mb-2.5 flex items-center justify-center">
@@ -68,9 +68,9 @@ export function FoundersSection() {
 
           {/* Center Row: 3 Pixel-Art Portrait Cards + Luminous Pink Profile Card */}
           <div className="my-6 flex w-full max-w-5xl flex-col items-center justify-center gap-6 lg:flex-row lg:gap-8">
-            {/* 3 Tucked Portrait Cards */}
+            {/* 3 Tucked Portrait Cards (fitted cleanly even on 360px phones) */}
             <div
-              className="reveal-item flex items-center justify-center -space-x-2 sm:-space-x-1"
+              className="reveal-item flex items-center justify-center -space-x-1.5 sm:-space-x-1"
               style={{ '--reveal-delay': '200ms' } as React.CSSProperties}
             >
               {FOUNDERS.map((founder, idx) => {
@@ -83,10 +83,10 @@ export function FoundersSection() {
                     onMouseEnter={() => setSelectedIndex(idx)}
                     aria-label={`Show ${founder.name}`}
                     aria-pressed={isActive}
-                    className={`group relative overflow-hidden rounded-[22px] border transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#F7B7CE] ${
+                    className={`group relative overflow-hidden rounded-[20px] border transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#F7B7CE] sm:rounded-[22px] ${
                       isActive
-                        ? 'z-20 h-48 w-36 scale-105 border-[#FFD2E3] shadow-[0_0_28px_rgba(244,152,188,0.62),inset_0_1px_0_rgba(255,255,255,0.85)] sm:h-56 sm:w-44'
-                        : 'z-10 h-40 w-28 border-white/15 opacity-75 hover:border-[#F7B7CE]/50 hover:opacity-95 sm:h-48 sm:w-36'
+                        ? 'z-20 h-40 w-[108px] scale-105 border-[#FFD2E3] shadow-[0_0_28px_rgba(244,152,188,0.62),inset_0_1px_0_rgba(255,255,255,0.85)] sm:h-56 sm:w-44'
+                        : 'z-10 h-32 w-[84px] border-white/15 opacity-75 hover:border-[#F7B7CE]/50 hover:opacity-95 sm:h-48 sm:w-36'
                     }`}
                   >
                     <img
@@ -113,7 +113,7 @@ export function FoundersSection() {
             <div
               role="region"
               aria-label={`${activeFounder.name} profile`}
-              className="reveal-item relative w-full max-w-md rounded-[28px] border border-[#FFE0EC]/75 p-6 text-[#230E18] backdrop-blur-xl transition-all duration-300 sm:p-7"
+              className="reveal-item relative w-full max-w-md rounded-[24px] border border-[#FFE0EC]/75 p-5 text-[#230E18] backdrop-blur-xl transition-all duration-300 sm:rounded-[28px] sm:p-7"
               style={{
                 '--reveal-delay': '300ms',
                 background:
@@ -159,8 +159,8 @@ export function FoundersSection() {
             </div>
           </div>
 
-          {/* Bottom-center Selection Dots */}
-          <div className="flex items-center justify-center gap-2">
+          {/* Bottom-center Selection Dots with generous touch targets */}
+          <div className="flex items-center justify-center gap-0.5">
             {FOUNDERS.map((f, idx) => {
               const active = idx === selectedIndex;
               return (
@@ -169,12 +169,16 @@ export function FoundersSection() {
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
                   aria-label={`Select ${f.name}`}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    active
-                      ? 'w-7 bg-[#F9BBD2] shadow-[0_0_10px_rgba(249,187,210,0.75)]'
-                      : 'w-2 bg-white/30 hover:bg-white/55'
-                  }`}
-                />
+                  className="flex items-center justify-center p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7B7CE] rounded-full"
+                >
+                  <span
+                    className={`block h-2 rounded-full transition-all duration-300 ${
+                      active
+                        ? 'w-7 bg-[#F9BBD2] shadow-[0_0_10px_rgba(249,187,210,0.75)]'
+                        : 'w-2 bg-white/30 hover:bg-white/55'
+                    }`}
+                  />
+                </button>
               );
             })}
           </div>

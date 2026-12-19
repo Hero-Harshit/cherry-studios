@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Manrope, Cormorant_Garamond, Fraunces } from 'next/font/google';
 import './globals.css';
 import { MotionRuntime } from '@/components/layout/MotionRuntime';
@@ -27,6 +27,13 @@ export const metadata: Metadata = {
   title: 'Cherry Studios',
   description:
     'Cherry Studios — A creative digital studio crafting 3D animation, video production, and web experiences.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#0e0b0f',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

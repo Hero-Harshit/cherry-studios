@@ -32,12 +32,13 @@ export default function EdgeBlurMarqueeHero({ rowImages }: EdgeBlurMarqueeHeroPr
     const layoutFrames = (elapsedSec: number) => {
       const w = host.clientWidth || 1200;
       const h = host.clientHeight || 640;
-      // Spread across ~1.22x container width so outer wings flare right past the card edges
-      const halfSpanX = w * 0.54;
-      const maxPhi = 1.24; // ~71 deg half-arc for deep obvious concave curve
-      const depthAmp = Math.min(460, w * 0.42);
-      const zBias = 160;
-      const rowSpacing = h * 0.305;
+      const isNarrow = w < 640;
+      // Spread across ~1.22x container width on desktop, tuned tighter for mobile portrait walls
+      const halfSpanX = isNarrow ? w * 0.72 : w * 0.54;
+      const maxPhi = isNarrow ? 1.16 : 1.24; // deep obvious concave curve
+      const depthAmp = isNarrow ? Math.min(220, w * 0.48) : Math.min(460, w * 0.42);
+      const zBias = isNarrow ? 70 : 160;
+      const rowSpacing = isNarrow ? h * 0.28 : h * 0.305;
 
       for (let r = 0; r < 3; r++) {
         const speed = reducedMotion ? 0 : ROW_SPEEDS[r];
@@ -139,7 +140,7 @@ export default function EdgeBlurMarqueeHero({ rowImages }: EdgeBlurMarqueeHeroPr
                   if (!cardRefs.current[rowIdx]) cardRefs.current[rowIdx] = [];
                   cardRefs.current[rowIdx][cardIdx] = node;
                 }}
-                className={`absolute h-28 w-44 overflow-hidden rounded-xl border border-[#F5D28A]/35 bg-gradient-to-br ${item.tone} shadow-[0_12px_30px_rgba(0,0,0,0.65)] will-change-transform sm:h-36 sm:w-56 lg:h-40 lg:w-64`}
+                className={`absolute h-24 w-36 overflow-hidden rounded-xl border border-[#F5D28A]/35 bg-gradient-to-br ${item.tone} shadow-[0_12px_30px_rgba(0,0,0,0.65)] will-change-transform sm:h-36 sm:w-56 lg:h-40 lg:w-64`}
                 style={{ transformStyle: 'preserve-3d' }}
               >
                 <img

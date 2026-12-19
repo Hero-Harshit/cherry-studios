@@ -17,23 +17,23 @@ const WAVEFORM_BARS = [
 
 export function VideoTimeline({ onPlay }: { onPlay: () => void }) {
   return (
-    <div className="mx-auto flex w-full items-center gap-3 rounded-2xl border border-[#F5D59B]/28 bg-[#120B0F]/80 px-3.5 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-md">
+    <div className="mx-auto flex w-full items-center gap-2 rounded-2xl border border-[#F5D59B]/28 bg-[#120B0F]/85 px-2.5 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-md sm:gap-3 sm:px-3.5 sm:py-2.5">
       {/* Play button */}
       <button
         type="button"
         onClick={onPlay}
         aria-label="Open showreel preview"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:scale-105 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-[#FCE08B]"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:scale-105 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-[#FCE08B] sm:h-9 sm:w-9"
       >
-        <Play className="h-4 w-4 fill-current" />
+        <Play className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
       </button>
 
       {/* 5 pink-tinted film thumbnails with yellow playhead */}
-      <div className="relative flex flex-1 items-center gap-1.5 overflow-hidden rounded-lg">
+      <div className="relative flex flex-1 items-center gap-1 overflow-hidden rounded-lg sm:gap-1.5">
         {TIMELINE_CLIPS.map((clip) => (
           <div
             key={clip.id}
-            className={`relative h-10 flex-1 overflow-hidden rounded-md border border-white/15 bg-gradient-to-br ${clip.tint}`}
+            className={`relative h-8 flex-1 overflow-hidden rounded-md border border-white/15 bg-gradient-to-br sm:h-10 ${clip.tint}`}
           >
             <img
               src={clip.src}
@@ -59,7 +59,21 @@ export function VideoTimeline({ onPlay }: { onPlay: () => void }) {
         </div>
       </div>
 
-      {/* Glowing golden audio waveform */}
+      {/* Compact mobile golden waveform */}
+      <div
+        aria-hidden="true"
+        className="flex h-8 w-10 shrink-0 items-center justify-center gap-[2px] sm:hidden"
+      >
+        {WAVEFORM_BARS.slice(0, 8).map((h, i) => (
+          <span
+            key={i}
+            className="w-[2px] rounded-full bg-[#FCE08B] shadow-[0_0_5px_rgba(252,224,139,0.7)]"
+            style={{ height: `${Math.max(20, h)}%`, opacity: 0.72 + (h / 100) * 0.28 }}
+          />
+        ))}
+      </div>
+
+      {/* Full glowing golden audio waveform (tablet & desktop) */}
       <div
         aria-hidden="true"
         className="hidden h-10 w-36 shrink-0 items-center justify-center gap-[2.5px] sm:flex md:w-44"

@@ -18,7 +18,7 @@ export function SilverPill({ label, startDelay, onClick }: SilverPillProps) {
     <button
       type="button"
       onClick={onClick}
-      className="relative inline-flex items-center rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#CBD5E1]/60"
+      className="relative inline-flex items-center rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] transition duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#CBD5E1]/60 sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.14em]"
       style={{
         color: '#E5EAF0',
         textShadow: '0 1px 8px rgba(226, 232, 240, 0.22)',

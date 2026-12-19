@@ -34,13 +34,13 @@ export function ThreeDAnimationSection() {
             backgroundPosition: 'left top',
           }}
         />
-        <div className="relative z-10 grid h-full grid-cols-1 items-center gap-8 p-7 sm:p-12 lg:grid-cols-12 lg:p-16">
+        <div className="relative z-10 grid h-full grid-cols-1 items-center gap-6 px-5 py-7 sm:gap-8 sm:p-12 lg:grid-cols-12 lg:p-16">
           {/* Left copy */}
-          <div className="relative z-10 flex flex-col items-start lg:col-span-5">
+          <div className="relative z-10 flex flex-col items-center text-center lg:col-span-5 lg:items-start lg:text-left">
             <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#FFFCFA]/75">
               <BlurText text="3D MODELS" delay={40} stepDelay={65} />
             </span>
-            <h2 className="mt-3 flex flex-col items-start font-sans text-[clamp(2.5rem,4.6vw,4.15rem)] font-extrabold leading-[0.98] tracking-[-0.02em]">
+            <h2 className="mt-2.5 flex flex-col items-center font-sans text-[clamp(2.35rem,10vw,4.15rem)] font-extrabold leading-[0.98] tracking-[-0.02em] lg:mt-3 lg:items-start">
               <span className="block text-[#FFFFFF]">
                 <BlurText text="3D" delay={140} stepDelay={90} />
               </span>
@@ -54,7 +54,7 @@ export function ThreeDAnimationSection() {
                 <BlurText text="ANIMATION" delay={260} stepDelay={55} animateBy="letters" />
               </span>
             </h2>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#E4D6DC]/80 sm:text-base">
+            <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-[#E4D6DC]/80 sm:mt-4 sm:text-base">
               <BlurText
                 text="Bringing imagination to life in three dimensions."
                 delay={420}
@@ -63,7 +63,7 @@ export function ThreeDAnimationSection() {
             </p>
 
             {/* Silver service pills matching landing page reveal */}
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-2.5 lg:justify-start">
               <SilverPill label="3D MODELLING" startDelay={620} />
               <SilverPill label="VISUALISATION" startDelay={880} />
               <SilverPill label="MOTION GRAPHICS" startDelay={1140} />
@@ -80,7 +80,7 @@ export function ThreeDAnimationSection() {
                 string-strength="0.18"
                 string-radius="120"
                 onClick={() => openViewer('3D Models Collection')}
-                className="magnetic-button mt-7 inline-flex items-center gap-2 rounded-full border px-6 py-3 text-xs font-bold tracking-[0.04em] text-[#2B0F1E] transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-white"
+                className="magnetic-button mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full border px-6 py-3 text-xs font-bold tracking-[0.04em] text-[#2B0F1E] transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-white sm:mt-7"
                 style={{
                   background: 'linear-gradient(135deg, #FCE0EB 0%, #F4A8C6 52%, #E882AA 100%)',
                   borderColor: 'rgba(255, 240, 246, 0.72)',
@@ -115,7 +115,7 @@ export function ThreeDAnimationSection() {
         accent="pink"
         maxWidthClass="max-w-5xl"
       >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5 lg:gap-4">
           {STATUES.map((statue, idx) => {
             const isSelected = idx === activeStatueIdx;
             return (
@@ -126,7 +126,7 @@ export function ThreeDAnimationSection() {
                   setActiveStatueIdx(idx);
                   setModalOpen(false);
                 }}
-                className={`group relative flex flex-col items-center overflow-hidden rounded-2xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#F3A7C4] ${
+                className={`group relative flex flex-col items-center overflow-hidden rounded-2xl border p-2.5 text-left transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#F3A7C4] sm:p-3 ${
                   isSelected
                     ? 'border-[#F7B7CE]/80 bg-[#2c1220]/90 shadow-[0_0_24px_rgba(244,168,198,0.28)]'
                     : 'border-white/10 bg-[#17121a]/85 hover:border-[#F7B7CE]/45 hover:bg-[#22141e]/90'
@@ -136,7 +136,7 @@ export function ThreeDAnimationSection() {
                   {String(idx + 1).padStart(2, '0')}
                 </span>
 
-                <div className="relative my-2 flex h-36 w-full items-center justify-center sm:h-40">
+                <div className="relative my-1.5 flex h-28 w-full items-center justify-center sm:my-2 sm:h-40">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-2 rounded-full opacity-55 blur-xl transition-opacity group-hover:opacity-85"

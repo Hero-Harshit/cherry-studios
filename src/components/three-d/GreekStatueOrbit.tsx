@@ -449,14 +449,17 @@ export function GreekStatueOrbit({
     syncActiveStatueRef.current = syncTexturesForStatueIndex;
     syncTexturesForStatueIndex();
 
-    // Responsive sizing
+    // Responsive sizing: mathematically fit full orbit ring + outer curved card edges on narrow phones
     const updateSize = () => {
       const w = stage.clientWidth;
       const h = stage.clientHeight;
       if (w < 10 || h < 10) return;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      camera.position.z = w < 520 ? 8.9 : 7.45;
+      const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      const requiredHalfWidth = 3.22;
+      const fitZ = requiredHalfWidth / (halfTan * Math.max(0.35, camera.aspect));
+      camera.position.z = w < 640 ? Math.min(13.5, Math.max(7.6, fitZ)) : Math.max(7.45, fitZ * 0.92);
       camera.updateProjectionMatrix();
     };
     updateSize();
@@ -704,12 +707,12 @@ export function GreekStatueOrbit({
     <div className="relative flex w-full flex-col items-center">
       <div
         ref={stageRef}
-        className="relative flex h-[410px] w-full items-center justify-center overflow-visible sm:h-[480px] lg:h-[540px]"
+        className="relative flex h-[340px] w-full items-center justify-center overflow-hidden sm:h-[440px] sm:overflow-visible lg:h-[540px]"
       >
         {/* Soft rose-gold ambient halo behind the statue */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute h-80 w-80 rounded-full opacity-60 blur-3xl sm:h-[440px] sm:w-[440px]"
+          className="pointer-events-none absolute h-64 w-64 rounded-full opacity-60 blur-3xl sm:h-[420px] sm:w-[420px]"
           style={{
             background:
               'radial-gradient(circle, rgba(244, 168, 198, 0.40) 0%, rgba(229, 201, 149, 0.18) 52%, transparent 74%)',
@@ -720,7 +723,7 @@ export function GreekStatueOrbit({
         <canvas
           ref={canvasRef}
           aria-label={`${activeStatue.alt} surrounded by six curved 3D showcase cards`}
-          className="relative z-10 h-full w-full transform-gpu"
+          className="relative z-10 h-full w-full transform-gpu touch-pan-y"
         />
       </div>
     </div>

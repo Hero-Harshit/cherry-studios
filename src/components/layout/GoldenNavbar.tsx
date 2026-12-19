@@ -26,6 +26,16 @@ const GOLDEN_GLASS_STYLE: React.CSSProperties = {
   WebkitBackdropFilter: 'blur(14px)',
 };
 
+const GOLDEN_SHEET_STYLE: React.CSSProperties = {
+  background:
+    'linear-gradient(145deg, rgba(44, 30, 10, 0.94) 0%, rgba(28, 19, 8, 0.96) 55%, rgba(18, 12, 6, 0.98) 100%)',
+  border: '1px solid rgba(248, 218, 146, 0.48)',
+  boxShadow:
+    'inset 0 1px 0 rgba(255, 240, 198, 0.28), 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(229, 185, 102, 0.16)',
+  backdropFilter: 'blur(18px)',
+  WebkitBackdropFilter: 'blur(18px)',
+};
+
 const GOLDEN_TEXT_STYLE: React.CSSProperties = {
   color: '#FBE5A2',
   textShadow: '0 1px 10px rgba(245, 204, 118, 0.35)',
@@ -53,6 +63,7 @@ export function GoldenNavbar() {
   const [connectExpanded, setConnectExpanded] = useState(false);
   const [activeId, setActiveId] = useState<string>('section-hero');
 
+  const headerRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const connectRef = useRef<HTMLDivElement>(null);
   const navHoverRef = useRef(false);
@@ -109,7 +120,7 @@ export function GoldenNavbar() {
     scheduleNavMinimize(4200);
 
     const onPointerDown = (e: PointerEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setNavExpanded(false);
       }
     };
@@ -140,7 +151,7 @@ export function GoldenNavbar() {
     scheduleConnectMinimize(4200);
 
     const onPointerDown = (e: PointerEvent) => {
-      if (connectRef.current && !connectRef.current.contains(e.target as Node)) {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setConnectExpanded(false);
       }
     };
@@ -162,14 +173,34 @@ export function GoldenNavbar() {
     };
   }, [connectExpanded]);
 
+  const handleToggleNav = () => {
+    setNavExpanded((prev) => {
+      const next = !prev;
+      if (next) setConnectExpanded(false);
+      return next;
+    });
+  };
+
+  const handleToggleConnect = () => {
+    setConnectExpanded((prev) => {
+      const next = !prev;
+      if (next) setNavExpanded(false);
+      return next;
+    });
+  };
+
   const handleJump = (sectionId: string) => {
     scrollToSection(`#${sectionId}`);
     setNavExpanded(false);
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex justify-center px-[clamp(16px,3vw,48px)] sm:top-6">
-      <div className="flex w-full max-w-[1760px] items-center justify-between gap-3 lg:px-[28px]">
+    <div
+      ref={headerRef}
+      className="pointer-events-none fixed inset-x-0 z-[60] flex flex-col items-center px-3 sm:px-[clamp(16px,3vw,48px)]"
+      style={{ top: 'max(14px, calc(env(safe-area-inset-top) + 10px))' }}
+    >
+      <div className="flex w-full max-w-[1760px] items-center justify-between gap-2.5 lg:px-[28px]">
         {/* Top-left collapsible Cherry Studios navbar */}
         <nav
           ref={navRef}
@@ -184,7 +215,6 @@ export function GoldenNavbar() {
           }}
           className="pointer-events-auto relative inline-flex max-w-full items-center rounded-full p-1 transition-all duration-300"
         >
-          {/* Golden glow starting from 0 when border loop begins and completing with the border */}
           <span
             aria-hidden="true"
             className="nav-pill-glow pointer-events-none absolute -inset-x-5 -inset-y-2.5 rounded-full blur-md"
@@ -197,7 +227,6 @@ export function GoldenNavbar() {
             }
           />
 
-          {/* Frosted golden glass fill */}
           <span
             aria-hidden="true"
             className="nav-pill-glass pointer-events-none absolute inset-0 rounded-full"
@@ -209,7 +238,6 @@ export function GoldenNavbar() {
             }
           />
 
-          {/* Looping golden border drawing smoothly around the pill */}
           <svg
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
@@ -233,20 +261,21 @@ export function GoldenNavbar() {
           <button
             type="button"
             aria-expanded={navExpanded}
-            onClick={() => setNavExpanded((prev) => !prev)}
-            className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-[13px] font-semibold tracking-[0.14em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60"
+            onClick={handleToggleNav}
+            className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 sm:px-3.5 sm:text-[13px] sm:tracking-[0.14em]"
             style={GOLDEN_TEXT_STYLE}
           >
             <AnimatedPillText text="Cherry Studios" baseDelay={0} />
           </button>
 
+          {/* Desktop horizontal expansion */}
           <div
-            className={`relative z-10 flex items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`relative z-10 hidden items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:flex ${
               navExpanded ? 'max-w-[540px] pr-1 opacity-100' : 'max-w-0 opacity-0'
             }`}
           >
             <span aria-hidden="true" className="mx-1.5 h-4 w-px shrink-0 bg-[#F8DA92]/35" />
-            <div className="flex flex-wrap items-center gap-1 sm:flex-nowrap">
+            <div className="flex flex-nowrap items-center gap-1">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeId === item.id;
                 return (
@@ -290,7 +319,6 @@ export function GoldenNavbar() {
           }}
           className="pointer-events-auto relative inline-flex shrink-0 items-center rounded-full p-1 transition-all duration-300"
         >
-          {/* Golden glow starting from 0 when border loop begins and completing with the border */}
           <span
             aria-hidden="true"
             className="nav-pill-glow pointer-events-none absolute -inset-x-5 -inset-y-2.5 rounded-full blur-md"
@@ -303,7 +331,6 @@ export function GoldenNavbar() {
             }
           />
 
-          {/* Frosted golden glass fill */}
           <span
             aria-hidden="true"
             className="nav-pill-glass pointer-events-none absolute inset-0 rounded-full"
@@ -315,7 +342,6 @@ export function GoldenNavbar() {
             }
           />
 
-          {/* Looping golden border drawing smoothly around the pill */}
           <svg
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
@@ -336,8 +362,9 @@ export function GoldenNavbar() {
             />
           </svg>
 
+          {/* Desktop horizontal expansion */}
           <div
-            className={`relative z-10 flex items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`relative z-10 hidden items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:flex ${
               connectExpanded ? 'max-w-[260px] pl-1 opacity-100' : 'max-w-0 opacity-0'
             }`}
           >
@@ -361,14 +388,75 @@ export function GoldenNavbar() {
           <button
             type="button"
             aria-expanded={connectExpanded}
-            onClick={() => setConnectExpanded((prev) => !prev)}
-            className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-[13px] font-semibold tracking-[0.14em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60"
+            onClick={handleToggleConnect}
+            className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 sm:px-3.5 sm:text-[13px] sm:tracking-[0.14em]"
             style={GOLDEN_TEXT_STYLE}
           >
             <AnimatedPillText text="Connect" baseDelay={140} />
           </button>
         </div>
       </div>
+
+      {/* Mobile collision-free golden dropdown sheet for navigation */}
+      {navExpanded && (
+        <div
+          role="menu"
+          aria-label="Mobile page navigation"
+          className="pointer-events-auto mt-2.5 flex w-full max-w-sm flex-wrap items-center justify-center gap-1.5 rounded-3xl p-2 md:hidden"
+          style={GOLDEN_SHEET_STYLE}
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="menuitem"
+                onClick={() => handleJump(item.id)}
+                className={`min-h-[38px] rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition active:scale-95 ${
+                  isActive
+                    ? 'text-[#261804] shadow-[0_2px_12px_rgba(248,218,146,0.45)]'
+                    : 'text-[#FBE5A2]/90 hover:bg-[#FBE5A2]/15'
+                }`}
+                style={
+                  isActive
+                    ? {
+                        background:
+                          'linear-gradient(135deg, #FFF2C6 0%, #F5D27A 55%, #D9A74A 100%)',
+                      }
+                    : undefined
+                }
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Mobile collision-free golden dropdown sheet for Connect links */}
+      {connectExpanded && (
+        <div
+          role="menu"
+          aria-label="Mobile connect links"
+          className="pointer-events-auto mt-2.5 flex w-full max-w-xs items-center justify-center gap-2 rounded-3xl p-2 md:hidden"
+          style={GOLDEN_SHEET_STYLE}
+        >
+          {CONNECT_LINKS.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              role="menuitem"
+              onClick={() => setConnectExpanded(false)}
+              className="flex min-h-[40px] flex-1 items-center justify-center rounded-full border border-[#F8DA92]/30 bg-[#FBE5A2]/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFF3C9] transition active:scale-95"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

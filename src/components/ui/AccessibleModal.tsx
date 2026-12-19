@@ -122,26 +122,26 @@ export function AccessibleModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center overscroll-none bg-black/78 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-end justify-center overscroll-none bg-black/78 p-2.5 backdrop-blur-md sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className={`relative flex max-h-[88vh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-3xl border ${accentBorder} bg-[#140d13]/95 p-6 text-[#F7F3F5] shadow-[0_24px_80px_rgba(0,0,0,0.85)]`}
+        className={`relative flex max-h-[90dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-3xl border ${accentBorder} bg-[#140d13]/95 p-4 text-[#F7F3F5] shadow-[0_24px_80px_rgba(0,0,0,0.85)] sm:max-h-[88vh] sm:p-6`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex shrink-0 items-start justify-between gap-4">
-          <div>
-            <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
-            {subtitle && <p className="mt-1 text-sm text-[#B7AEB4]">{subtitle}</p>}
+        <div className="mb-3 flex shrink-0 items-start justify-between gap-3 sm:mb-4 sm:gap-4">
+          <div className="min-w-0">
+            <h3 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h3>
+            {subtitle && <p className="mt-0.5 text-xs text-[#B7AEB4] sm:mt-1 sm:text-sm">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-full border border-white/15 bg-white/5 p-2 text-[#F7F3F5] transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#F3A7C4]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F7F3F5] transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#F3A7C4]"
           >
             <X className="h-4 w-4" />
           </button>
