@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useId } from 'react';
 
 type LetterSprite = {
   src: string;
@@ -56,7 +56,6 @@ function LetterWord({
             alt=""
             aria-hidden="true"
             decoding="async"
-            fetchPriority="high"
             className={`w-auto select-none object-contain ${shadow} ${sway ? 'branch-letter-float' : ''}`}
             style={{
               height: 'var(--letter-h, clamp(2.9rem, 5.15vw, 5.25rem))',
@@ -84,6 +83,7 @@ function SakuraFlower({
   delay?: number;
   swayDelay?: number;
 }) {
+  const gradId = useId();
   return (
     <svg
       aria-hidden="true"
@@ -107,7 +107,7 @@ function SakuraFlower({
           <path
             key={angle}
             d="M0,-2 C4,-7 7,-13 2,-17 C0.8,-15 -0.8,-15 -2,-17 C-7,-13 -4,-7 0,-2 Z"
-            fill="url(#petalGrad)"
+            fill={`url(#${gradId})`}
             transform={`rotate(${angle})`}
           />
         ))}
@@ -115,7 +115,7 @@ function SakuraFlower({
         <circle r="1.4" fill="#D96F98" />
       </g>
       <defs>
-        <linearGradient id="petalGrad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#FFF7FA" />
           <stop offset="55%" stopColor="#FBBAD2" />
           <stop offset="100%" stopColor="#E47DA4" />

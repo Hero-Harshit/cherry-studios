@@ -58,46 +58,84 @@ function AnimatedPillText({ text, baseDelay = 0 }: { text: string; baseDelay?: n
   );
 }
 
+function useCollapsiblePill(headerRef: React.RefObject<HTMLDivElement | null>) {
+  const [expanded, setExpanded] = useState(false);
+  const hoverRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimer = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  const scheduleMinimize = (delay = 3200) => {
+    clearTimer();
+    timerRef.current = setTimeout(() => {
+      if (!hoverRef.current) setExpanded(false);
+    }, delay);
+  };
+
+  useEffect(() => {
+    if (!expanded) {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      return;
+    }
+
+    timerRef.current = setTimeout(() => {
+      if (!hoverRef.current) setExpanded(false);
+    }, 4200);
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setExpanded(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setExpanded(false);
+    };
+    const onScroll = () => {
+      if (!hoverRef.current) setExpanded(false);
+    };
+
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [expanded, headerRef]);
+
+  const onPointerEnter = () => {
+    hoverRef.current = true;
+    clearTimer();
+  };
+
+  const onPointerLeave = () => {
+    hoverRef.current = false;
+    if (expanded) scheduleMinimize(2400);
+  };
+
+  return { expanded, setExpanded, onPointerEnter, onPointerLeave };
+}
+
 export function GoldenNavbar() {
-  const [navExpanded, setNavExpanded] = useState(false);
-  const [connectExpanded, setConnectExpanded] = useState(false);
   const [activeId, setActiveId] = useState<string>('section-hero');
-
   const headerRef = useRef<HTMLDivElement>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const connectRef = useRef<HTMLDivElement>(null);
-  const navHoverRef = useRef(false);
-  const connectHoverRef = useRef(false);
-  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const connectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const clearNavTimer = () => {
-    if (navTimerRef.current) {
-      clearTimeout(navTimerRef.current);
-      navTimerRef.current = null;
-    }
-  };
-
-  const clearConnectTimer = () => {
-    if (connectTimerRef.current) {
-      clearTimeout(connectTimerRef.current);
-      connectTimerRef.current = null;
-    }
-  };
-
-  const scheduleNavMinimize = (delay = 3200) => {
-    clearNavTimer();
-    navTimerRef.current = setTimeout(() => {
-      if (!navHoverRef.current) setNavExpanded(false);
-    }, delay);
-  };
-
-  const scheduleConnectMinimize = (delay = 3200) => {
-    clearConnectTimer();
-    connectTimerRef.current = setTimeout(() => {
-      if (!connectHoverRef.current) setConnectExpanded(false);
-    }, delay);
-  };
+  const navPill = useCollapsiblePill(headerRef);
+  const connectPill = useCollapsiblePill(headerRef);
+  const navExpanded = navPill.expanded;
+  const connectExpanded = connectPill.expanded;
 
   // Sync active section highlight across all 5 pages
   useEffect(() => {
@@ -111,87 +149,25 @@ export function GoldenNavbar() {
     };
   }, []);
 
-  // Auto-minimize left navbar on outside click, Escape, or page scroll
-  useEffect(() => {
-    if (!navExpanded) {
-      clearNavTimer();
-      return;
-    }
-    scheduleNavMinimize(4200);
-
-    const onPointerDown = (e: PointerEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        setNavExpanded(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setNavExpanded(false);
-    };
-    const onScroll = () => {
-      if (!navHoverRef.current) setNavExpanded(false);
-    };
-
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      clearNavTimer();
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [navExpanded]);
-
-  // Auto-minimize right Connect pill on outside click, Escape, or page scroll
-  useEffect(() => {
-    if (!connectExpanded) {
-      clearConnectTimer();
-      return;
-    }
-    scheduleConnectMinimize(4200);
-
-    const onPointerDown = (e: PointerEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        setConnectExpanded(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setConnectExpanded(false);
-    };
-    const onScroll = () => {
-      if (!connectHoverRef.current) setConnectExpanded(false);
-    };
-
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      clearConnectTimer();
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [connectExpanded]);
-
   const handleToggleNav = () => {
-    setNavExpanded((prev) => {
+    navPill.setExpanded((prev) => {
       const next = !prev;
-      if (next) setConnectExpanded(false);
+      if (next) connectPill.setExpanded(false);
       return next;
     });
   };
 
   const handleToggleConnect = () => {
-    setConnectExpanded((prev) => {
+    connectPill.setExpanded((prev) => {
       const next = !prev;
-      if (next) setNavExpanded(false);
+      if (next) navPill.setExpanded(false);
       return next;
     });
   };
 
   const handleJump = (sectionId: string) => {
     scrollToSection(`#${sectionId}`);
-    setNavExpanded(false);
+    navPill.setExpanded(false);
   };
 
   return (
@@ -203,16 +179,9 @@ export function GoldenNavbar() {
       <div className="flex w-full max-w-[1760px] items-center justify-between gap-2.5 lg:px-[28px]">
         {/* Top-left collapsible Cherry Studios navbar */}
         <nav
-          ref={navRef}
           aria-label="Primary studio navigation"
-          onPointerEnter={() => {
-            navHoverRef.current = true;
-            clearNavTimer();
-          }}
-          onPointerLeave={() => {
-            navHoverRef.current = false;
-            if (navExpanded) scheduleNavMinimize(2400);
-          }}
+          onPointerEnter={navPill.onPointerEnter}
+          onPointerLeave={navPill.onPointerLeave}
           className="pointer-events-auto relative inline-flex max-w-full items-center rounded-full p-1 transition-all duration-300"
         >
           <span
@@ -261,6 +230,7 @@ export function GoldenNavbar() {
           <button
             type="button"
             aria-expanded={navExpanded}
+            aria-controls="nav-links-panel mobile-nav-panel"
             onClick={handleToggleNav}
             className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 sm:px-3.5 sm:text-[13px] sm:tracking-[0.14em]"
             style={GOLDEN_TEXT_STYLE}
@@ -270,8 +240,10 @@ export function GoldenNavbar() {
 
           {/* Desktop horizontal expansion */}
           <div
+            id="nav-links-panel"
+            aria-hidden={!navExpanded}
             className={`relative z-10 hidden items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:flex ${
-              navExpanded ? 'max-w-[540px] pr-1 opacity-100' : 'max-w-0 opacity-0'
+              navExpanded ? 'visible max-w-[540px] pr-1 opacity-100' : 'invisible max-w-0 opacity-0'
             }`}
           >
             <span aria-hidden="true" className="mx-1.5 h-4 w-px shrink-0 bg-[#F8DA92]/35" />
@@ -283,6 +255,7 @@ export function GoldenNavbar() {
                     key={item.id}
                     type="button"
                     tabIndex={navExpanded ? 0 : -1}
+                    aria-current={isActive ? 'location' : undefined}
                     onClick={() => handleJump(item.id)}
                     className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 ${
                       isActive
@@ -308,15 +281,8 @@ export function GoldenNavbar() {
 
         {/* Top-right collapsible Connect pill (GitHub & LinkedIn) */}
         <div
-          ref={connectRef}
-          onPointerEnter={() => {
-            connectHoverRef.current = true;
-            clearConnectTimer();
-          }}
-          onPointerLeave={() => {
-            connectHoverRef.current = false;
-            if (connectExpanded) scheduleConnectMinimize(2400);
-          }}
+          onPointerEnter={connectPill.onPointerEnter}
+          onPointerLeave={connectPill.onPointerLeave}
           className="pointer-events-auto relative inline-flex shrink-0 items-center rounded-full p-1 transition-all duration-300"
         >
           <span
@@ -364,8 +330,10 @@ export function GoldenNavbar() {
 
           {/* Desktop horizontal expansion */}
           <div
+            id="connect-links-panel"
+            aria-hidden={!connectExpanded}
             className={`relative z-10 hidden items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:flex ${
-              connectExpanded ? 'max-w-[260px] pl-1 opacity-100' : 'max-w-0 opacity-0'
+              connectExpanded ? 'visible max-w-[260px] pl-1 opacity-100' : 'invisible max-w-0 opacity-0'
             }`}
           >
             <div className="flex items-center gap-1 pr-1">
@@ -376,7 +344,7 @@ export function GoldenNavbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   tabIndex={connectExpanded ? 0 : -1}
-                  onClick={() => setConnectExpanded(false)}
+                  onClick={() => connectPill.setExpanded(false)}
                   className="whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FBE5A2]/90 transition duration-200 hover:bg-[#FBE5A2]/15 hover:text-[#FFF3C9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60"
                 >
                   {link.label}
@@ -388,6 +356,7 @@ export function GoldenNavbar() {
           <button
             type="button"
             aria-expanded={connectExpanded}
+            aria-controls="connect-links-panel mobile-connect-panel"
             onClick={handleToggleConnect}
             className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 sm:px-3.5 sm:text-[13px] sm:tracking-[0.14em]"
             style={GOLDEN_TEXT_STYLE}
@@ -397,10 +366,10 @@ export function GoldenNavbar() {
         </div>
       </div>
 
-      {/* Mobile collision-free golden dropdown sheet for navigation */}
+      {/* Mobile collision-free golden dropdown disclosure for navigation */}
       {navExpanded && (
-        <div
-          role="menu"
+        <nav
+          id="mobile-nav-panel"
           aria-label="Mobile page navigation"
           className="pointer-events-auto mt-2.5 flex w-full max-w-sm flex-wrap items-center justify-center gap-1.5 rounded-3xl p-2 md:hidden"
           style={GOLDEN_SHEET_STYLE}
@@ -411,7 +380,7 @@ export function GoldenNavbar() {
               <button
                 key={item.id}
                 type="button"
-                role="menuitem"
+                aria-current={isActive ? 'location' : undefined}
                 onClick={() => handleJump(item.id)}
                 className={`min-h-[38px] rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition active:scale-95 ${
                   isActive
@@ -431,13 +400,13 @@ export function GoldenNavbar() {
               </button>
             );
           })}
-        </div>
+        </nav>
       )}
 
-      {/* Mobile collision-free golden dropdown sheet for Connect links */}
+      {/* Mobile collision-free golden dropdown disclosure for Connect links */}
       {connectExpanded && (
         <div
-          role="menu"
+          id="mobile-connect-panel"
           aria-label="Mobile connect links"
           className="pointer-events-auto mt-2.5 flex w-full max-w-xs items-center justify-center gap-2 rounded-3xl p-2 md:hidden"
           style={GOLDEN_SHEET_STYLE}
@@ -448,8 +417,7 @@ export function GoldenNavbar() {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              role="menuitem"
-              onClick={() => setConnectExpanded(false)}
+              onClick={() => connectPill.setExpanded(false)}
               className="flex min-h-[40px] flex-1 items-center justify-center rounded-full border border-[#F8DA92]/30 bg-[#FBE5A2]/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFF3C9] transition active:scale-95"
             >
               {link.label}

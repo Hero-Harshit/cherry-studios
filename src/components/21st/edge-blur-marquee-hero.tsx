@@ -146,6 +146,7 @@ export default function EdgeBlurMarqueeHero({ rowImages }: EdgeBlurMarqueeHeroPr
                 <img
                   src={item.src}
                   alt=""
+                  loading="lazy"
                   decoding="async"
                   className="h-full w-full object-cover opacity-95"
                 />

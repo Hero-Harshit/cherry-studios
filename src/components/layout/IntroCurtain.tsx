@@ -33,31 +33,41 @@ export function IntroCurtain() {
       return;
     }
 
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    canvas.width = w;
-    canvas.height = h;
-    ctx.imageSmoothingEnabled = false;
+    let w = window.innerWidth;
+    let h = window.innerHeight;
+    let tileSize = w < 760 ? 20 : 28;
+    let tiles: Tile[] = [];
 
-    const tileSize = w < 760 ? 20 : 28;
-    const cols = Math.ceil(w / tileSize);
-    const rows = Math.ceil(h / tileSize);
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    const maxDist = Math.hypot(cx, cy) || 1;
+    const buildGrid = () => {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.imageSmoothingEnabled = false;
 
-    const tiles: Tile[] = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = c * tileSize;
-        const y = r * tileSize;
-        // Smooth cinematic radial-wave with subtle organic jitter
-        const distNorm = Math.hypot(x + tileSize * 0.5 - cx, y + tileSize * 0.5 - cy) / maxDist;
-        const start = distNorm * 680 + Math.random() * 260;
-        const duration = 520 + Math.random() * 260;
-        tiles.push({ x, y, start, duration });
+      tileSize = w < 760 ? 20 : 28;
+      const cols = Math.ceil(w / tileSize);
+      const rows = Math.ceil(h / tileSize);
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const maxDist = Math.hypot(cx, cy) || 1;
+
+      tiles = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = c * tileSize;
+          const y = r * tileSize;
+          // Smooth cinematic radial-wave with subtle organic jitter
+          const distNorm = Math.hypot(x + tileSize * 0.5 - cx, y + tileSize * 0.5 - cy) / maxDist;
+          const start = distNorm * 680 + Math.random() * 260;
+          const duration = 520 + Math.random() * 260;
+          tiles.push({ x, y, start, duration });
+        }
       }
-    }
+    };
+
+    buildGrid();
+    window.addEventListener('resize', buildGrid, { passive: true });
 
     const totalEnd = 1720;
     let raf = 0;
@@ -94,6 +104,7 @@ export function IntroCurtain() {
     raf = requestAnimationFrame(render);
 
     return () => {
+      window.removeEventListener('resize', buildGrid);
       cancelAnimationFrame(raf);
     };
   }, []);

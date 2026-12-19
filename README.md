@@ -8,7 +8,7 @@ A creative digital studio showcase crafted for **Cherry Studios**, designed arou
 
 - **5 Interactive Pages**: Full-viewport sections covering Studio Hero, 3D Models & Animation, Video Production & Editing, Website Design & Development, and Founders.
 - **10 Classical Sculpture Models**: Custom background-removed marble and bronze statues (`David Marble`, `Apollo Statue`, `Helios Marble`, `Bronze Youth`, `Heracles Marble`, `Titan Marble`, `Hermes Marble`, `Aphrodite Marble`, `Kallipygos Marble`, and `Muse Ivory`), paired with 10 lightweight low-resolution thumbnails for the orbiting showcase cards.
-- **146 Custom Visual Assets**: Including 17 individual organic branch and blossom alphabet WebP cutouts, 64 canopy blossom cluster assets, 21 production strip frames, 10 full-resolution statue cutouts, 10 card thumbnails, and 3 founder portraits.
+- **128 Custom Visual Assets**: Including 17 individual organic branch and blossom alphabet WebP cutouts, 64 canopy blossom cluster assets, 21 production strip frames, 10 full-resolution statue cutouts, 10 card thumbnails, 3 founder portraits, and 3 hero tree and background layers.
 - **Collapsible Golden Top Bar**: Minimalist golden `Cherry Studios` navigation pill on the top-left (expanding horizontally to jump across all 5 pages) and a matching golden `Connect` pill on the top-right linking to GitHub and LinkedIn.
 
 ---

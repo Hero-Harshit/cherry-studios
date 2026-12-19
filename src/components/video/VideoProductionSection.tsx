@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SectionStage } from '@/components/layout/SectionStage';
 import { GlassSectionCard } from '@/components/layout/GlassSectionCard';
 import EdgeBlurMarqueeHero from '@/components/21st/edge-blur-marquee-hero';
@@ -15,6 +15,13 @@ const ALL_VIDEO_FRAMES: VideoFrameItem[] = VIDEO_ROW_IMAGES.flat();
 export function VideoProductionSection() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedFrame, setSelectedFrame] = useState<VideoFrameItem | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (selectedFrame) {
+      previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [selectedFrame]);
 
   return (
     <SectionStage id="section-video" stringId="stage-video">
@@ -141,7 +148,10 @@ export function VideoProductionSection() {
         maxWidthClass="max-w-5xl"
       >
         {selectedFrame && (
-          <div className="mb-4 overflow-hidden rounded-2xl border border-[#EBCB63]/40 bg-[#140f12] shadow-xl">
+          <div
+            ref={previewRef}
+            className="mb-4 overflow-hidden rounded-2xl border border-[#EBCB63]/40 bg-[#140f12] shadow-xl"
+          >
             <div className="relative aspect-video w-full overflow-hidden sm:aspect-[16/7]">
               <img
                 src={selectedFrame.src}

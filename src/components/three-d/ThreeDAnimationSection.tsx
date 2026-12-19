@@ -7,16 +7,18 @@ import { GreekStatueOrbit } from './GreekStatueOrbit';
 import { AccessibleModal } from '@/components/ui/AccessibleModal';
 import { BlurText } from '@/components/ui/BlurText';
 import { SilverPill } from '@/components/hero/SilverPill';
-import { STATUES } from '@/data/statues';
+import { STATUES, DEFAULT_STATUE_INDEX, getStatueThumbSrc } from '@/data/statues';
 import { ArrowUpRight } from 'lucide-react';
 
 export function ThreeDAnimationSection() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedConcept, setSelectedConcept] = useState<string>('3D Models Collection');
-  const [activeStatueIdx, setActiveStatueIdx] = useState(2);
+  const [highlightedLabel, setHighlightedLabel] = useState<string | null>(null);
+  const [activeStatueIdx, setActiveStatueIdx] = useState(DEFAULT_STATUE_INDEX);
 
-  const openViewer = (title: string) => {
+  const openViewer = (title: string, highlight?: string | null) => {
     setSelectedConcept(title);
+    setHighlightedLabel(highlight ?? null);
     setModalOpen(true);
   };
 
@@ -101,7 +103,7 @@ export function ThreeDAnimationSection() {
           >
             <GreekStatueOrbit
               statueIdx={activeStatueIdx}
-              onSelectTile={(label) => openViewer(label)}
+              onSelectTile={(label) => openViewer('3D Models Collection', label)}
             />
           </div>
         </div>
@@ -118,23 +120,39 @@ export function ThreeDAnimationSection() {
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5 lg:gap-4">
           {STATUES.map((statue, idx) => {
             const isSelected = idx === activeStatueIdx;
+            const isPreviewHighlighted = highlightedLabel === statue.label && !isSelected;
             return (
               <button
                 key={statue.id}
                 type="button"
                 onClick={() => {
                   setActiveStatueIdx(idx);
+                  setHighlightedLabel(null);
                   setModalOpen(false);
                 }}
                 className={`group relative flex flex-col items-center overflow-hidden rounded-2xl border p-2.5 text-left transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#F3A7C4] sm:p-3 ${
                   isSelected
                     ? 'border-[#F7B7CE]/80 bg-[#2c1220]/90 shadow-[0_0_24px_rgba(244,168,198,0.28)]'
-                    : 'border-white/10 bg-[#17121a]/85 hover:border-[#F7B7CE]/45 hover:bg-[#22141e]/90'
+                    : isPreviewHighlighted
+                      ? 'border-[#F5D28A]/80 bg-[#281b14]/90 shadow-[0_0_22px_rgba(245,210,138,0.24)]'
+                      : 'border-white/10 bg-[#17121a]/85 hover:border-[#F7B7CE]/45 hover:bg-[#22141e]/90'
                 }`}
               >
-                <span className="self-start rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#F7B7CE]">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
+                <div className="flex w-full items-center justify-between gap-1">
+                  <span className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#F7B7CE]">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  {isSelected && (
+                    <span className="rounded-full bg-[#F7B7CE]/20 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#FFD8E6]">
+                      Active
+                    </span>
+                  )}
+                  {isPreviewHighlighted && (
+                    <span className="rounded-full bg-[#F5D28A]/20 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#FBE5A2]">
+                      Selected
+                    </span>
+                  )}
+                </div>
 
                 <div className="relative my-1.5 flex h-28 w-full items-center justify-center sm:my-2 sm:h-40">
                   <div
@@ -146,7 +164,7 @@ export function ThreeDAnimationSection() {
                     }}
                   />
                   <img
-                    src={statue.src}
+                    src={getStatueThumbSrc(statue.src)}
                     alt={statue.alt}
                     loading="lazy"
                     decoding="async"

@@ -1,6 +1,8 @@
 import 'react';
 
 declare module 'react' {
+  // Type parameter name T must match React's built-in HTMLAttributes<T> declaration
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface HTMLAttributes<T> {
     string?: string;
     'string-id'?: string;

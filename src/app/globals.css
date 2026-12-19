@@ -18,8 +18,6 @@
 
 @theme inline {
   --font-sans: var(--font-manrope);
-  --font-display: var(--font-syne);
-  --font-serif: var(--font-cormorant);
 }
 
 html {
@@ -76,14 +74,6 @@ body {
   overflow-x: clip;
 }
 
-.font-editorial {
-  font-family: var(--font-cormorant), Georgia, serif;
-}
-
-.font-display {
-  font-family: var(--font-syne), var(--font-manrope), sans-serif;
-}
-
 /* Studio page container */
 .studio-page {
   position: relative;
@@ -130,7 +120,7 @@ body {
   }
 }
 
-/* Inverted z-index so scrolling UP brings the incoming card ON TOP of the pinned card */
+/* Ascending z-index so lower pages layer cleanly in document order */
 #section-hero {
   z-index: 10;
 }
@@ -158,10 +148,15 @@ body {
   height: min(78vh, 820px);
   border-radius: 38px;
   transform-origin: center center;
-  will-change: transform, opacity;
-  transform:
-    translate3d(0, var(--deck-y, 0vh), 0) scale(var(--deck-scale, 1));
-  opacity: var(--deck-opacity, 1);
+}
+
+/* Allow vertically stacked layouts on tablets & short laptops to grow instead of clipping */
+@media (min-width: 761px) and (max-width: 1023px), (min-width: 761px) and (max-height: 760px) {
+  .section-card,
+  .hero-card {
+    height: auto;
+    min-height: min(78vh, 820px);
+  }
 }
 
 @media (min-width: 1024px) {
@@ -258,17 +253,6 @@ body {
   height: 100%;
 }
 
-/* Light Blush Hero */
-.glass-card[data-tone="hero"] {
-  --spotlight-color: rgba(217, 111, 152, 0.12);
-  color: var(--ink);
-  border-color: rgba(255, 255, 255, 0.72);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(248, 232, 238, 0.92));
-  box-shadow:
-    0 24px 70px rgba(36, 25, 35, 0.16),
-    inset 0 1px 0 #ffffff;
-}
-
 /* Deep Cherry-Plum Web Development */
 .glass-card[data-tone="green"] {
   --spotlight-color: rgba(242, 183, 202, 0.12);
@@ -320,13 +304,6 @@ body {
   transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* StringImpulse */
-.founder-avatar-physics {
-  transform: translate3d(calc(var(--push-x, 0) * 1px),
-      calc(var(--push-y, 0) * 1px),
-      0) rotate(calc(var(--push-rotation, 0) * 1deg));
-}
-
 /* Vertical Side Marquee Rails */
 @keyframes marquee-vertical-up {
   0% {
@@ -345,26 +322,6 @@ body {
 
   100% {
     transform: translateY(0%);
-  }
-}
-
-@keyframes marquee-row-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-
-  100% {
-    transform: translate3d(0%, 0, 0);
-  }
-}
-
-@keyframes marquee-row-left {
-  0% {
-    transform: translate3d(0%, 0, 0);
-  }
-
-  100% {
-    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -400,18 +357,6 @@ body {
   }
 }
 
-@keyframes circleDraw {
-  from {
-    stroke-dashoffset: var(--circumference, 1500);
-    opacity: 0.2;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
-
 @keyframes railFadeIn {
   from {
     opacity: 0;
@@ -428,28 +373,8 @@ body {
     heroAmbientDrift 14s ease-in-out 1.2s infinite;
 }
 
-.animate-circle-draw {
-  stroke-dasharray: var(--circumference, 1500);
-  stroke-dashoffset: var(--circumference, 1500);
-  animation: circleDraw 1.35s cubic-bezier(0.22, 1, 0.36, 1) var(--draw-delay, 0.65s) forwards;
-}
-
 .animate-rail-in {
   animation: railFadeIn 0.9s ease-out 0.6s both;
-}
-
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin-slow {
-  animation: spin-slow 56s linear infinite;
 }
 
 @keyframes haloBreathe {
@@ -591,40 +516,7 @@ html[data-intro-done="true"] .section-stage[data-active="true"] .reveal-item {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-
-  .side-rail-track-up,
-  .side-rail-track-down,
-  .animate-spin-slow,
-  .animate-halo-breathe,
-  .animate-float-gentle,
-  .animate-playhead-sweep,
-  .animate-hero-ambient,
-  .animate-circle-draw,
-  .animate-rail-in,
-  .hero-reveal {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .reveal-item {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-    transition: none !important;
-  }
-
-  .section-card {
-    transform: none !important;
-    opacity: 1 !important;
-  }
-
-  .magnetic-button,
-  .founder-avatar-physics {
-    transform: none !important;
-  }
-}
+/* Keep reduced-motion overrides consolidated in one block at the end of this file */
 
 /* Section 01 — Cinematic Plum-to-Rose Hero Card */
 .hero-card {
@@ -686,47 +578,14 @@ html[data-intro-done="true"] .section-stage[data-active="true"] .reveal-item {
       transparent 70%);
 }
 
-.hero-sakura-rain {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.hero-sakura-rain canvas {
-  pointer-events: none !important;
-}
-
-@keyframes heroFadeUp {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.hero-reveal {
-  opacity: 0;
-}
-
-html[data-intro-done="true"] .hero-reveal {
-  animation: heroFadeUp 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 @media (max-width: 1024px) {
-  .hero-bg-layer {
+  .hero-bg-image {
     background-position: 62% center;
   }
 }
 
 @media (max-width: 760px) {
   .hero-bg-layer {
-    background-position: 70% center;
     transform: scale(1.02);
   }
 
@@ -736,41 +595,6 @@ html[data-intro-done="true"] .hero-reveal {
       radial-gradient(75% 50% at 20% 20%, rgba(42, 16, 30, 0.55) 0%, transparent 70%),
       linear-gradient(165deg, #27101c 0%, #441b2e 48%, #5e2740 100%);
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-bg-layer {
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-/* Textured branch & cherry blossom headline styles */
-.branch-text span {
-  background-color: #6b4637;
-  background-image:
-    linear-gradient(175deg,
-      rgba(255, 232, 214, 0.28) 0%,
-      transparent 38%,
-      rgba(22, 10, 8, 0.35) 100%),
-    url('/images/branch-bark-texture.webp');
-  background-size: 100% 100%, 110px 110px;
-  background-repeat: no-repeat, repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(255, 226, 204, 0.22)) drop-shadow(0 5px 16px rgba(10, 3, 5, 0.88));
-}
-
-.bloom-text span {
-  background-image:
-    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.92) 0%, transparent 54%),
-    linear-gradient(160deg, #fffafd 0%, #ffd0e2 34%, #f495ba 72%, #e06d99 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter:
-    drop-shadow(0 0 12px rgba(255, 182, 212, 0.65)) drop-shadow(0 4px 24px rgba(240, 138, 178, 0.55));
 }
 
 @keyframes blossomAccentIn {
@@ -783,10 +607,6 @@ html[data-intro-done="true"] .hero-reveal {
     opacity: 1;
     transform: scale(1);
   }
-}
-
-.blossom-accent {
-  animation: blossomAccentIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes branchSway {
@@ -1066,32 +886,18 @@ html[data-intro-done="true"] .nav-pill-glass {
   will-change: transform, opacity;
 }
 
-@keyframes orbitCylinderSpin {
-  0% {
-    transform: rotateX(-9deg) rotateY(0deg);
-  }
-
-  100% {
-    transform: rotateX(-9deg) rotateY(360deg);
-  }
-}
-
-.orbit-cylinder-ring {
-  transform-style: preserve-3d;
-  animation: orbitCylinderSpin 26s linear infinite;
-  will-change: transform;
-}
-
-.orbit-cylinder-ring:hover {
-  animation-play-state: paused;
-}
-
 html[data-intro-done="true"] .canopy-petal-fall {
   animation: canopyPetalFall var(--petal-dur, 5.5s) ease-in-out var(--petal-delay, 2.3s) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-
+  .side-rail-track-up,
+  .side-rail-track-down,
+  .animate-halo-breathe,
+  .animate-float-gentle,
+  .animate-playhead-sweep,
+  .animate-hero-ambient,
+  .animate-rail-in,
   .branch-letter-float,
   .sakura-flower-live,
   .sakura-sparkle-live,
@@ -1104,7 +910,10 @@ html[data-intro-done="true"] .canopy-petal-fall {
   .nav-pill-border,
   .nav-pill-glass,
   .nav-pill-glow,
+  .halo-stage-reveal,
+  .halo-pulse-ring,
   .canopy-petal-fall,
+  .gust-petal-burst,
   .tree-cluster-bud--active {
     animation: none !important;
     opacity: 1 !important;
@@ -1112,9 +921,30 @@ html[data-intro-done="true"] .canopy-petal-fall {
     transform: none !important;
   }
 
-  .canopy-petal-fall {
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+
+  .hero-bg-layer,
+  .section-card,
+  .magnetic-button {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .canopy-petal-fall,
+  .gust-petal-burst {
     opacity: 0 !important;
   }
+}
+
+/* Pause side rails and decorative motion while a modal is open */
+html[data-modal-open="true"] .side-rail-track-up,
+html[data-modal-open="true"] .side-rail-track-down {
+  animation-play-state: paused !important;
 }
 
 /* Pause all CSS keyframe animations and release GPU will-change layers on inactive pages */

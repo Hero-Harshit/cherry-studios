@@ -20,7 +20,7 @@ export function WebDevelopmentSection() {
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             background:
-              'radial-gradient(56% 65% at 72% 48%, rgba(240, 140, 180, 0.22) 0%, rgba(110, 34, 68, 0.24) 44%, transparent 76%), radial-gradient(48% 54% at 20% 24%, rgba(217, 111, 152, 0.16) 0%, transparent 70%), radial-gradient(45% 50% at 30% 72%, rgba(197, 240, 117, 0.07) 0%, transparent 72%)',
+              'radial-gradient(56% 65% at 72% 48%, rgba(240, 140, 180, 0.24) 0%, rgba(110, 34, 68, 0.24) 44%, transparent 76%), radial-gradient(48% 54% at 20% 24%, rgba(217, 111, 152, 0.16) 0%, transparent 70%), radial-gradient(45% 50% at 30% 72%, rgba(229, 185, 102, 0.08) 0%, transparent 72%)',
           }}
         />
 
@@ -64,27 +64,27 @@ export function WebDevelopmentSection() {
                 string-strength="0.18"
                 string-radius="120"
                 onClick={() => setModalOpen(true)}
-                className="magnetic-button mt-6 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/30 bg-white/[0.09] px-6 py-3 text-xs font-semibold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.14] focus:outline-none focus:ring-2 focus:ring-[#C5F075] sm:mt-7"
+                className="magnetic-button mt-6 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/30 bg-white/[0.09] px-6 py-3 text-xs font-semibold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-[#F7A6C4]/55 hover:bg-white/[0.14] focus:outline-none focus:ring-2 focus:ring-[#F7A6C4] sm:mt-7"
               >
                 <span>See Our Process</span>
-                <ArrowUpRight className="h-4 w-4 text-[#C5F075]" />
+                <ArrowUpRight className="h-4 w-4 text-[#F7A6C4]" />
               </button>
             </div>
           </div>
 
-          {/* Right: 3D Perspective Angled Browser Stack + Code Editor + Green Glow Ring */}
+          {/* Right: 3D Perspective Angled Browser Stack + Code Editor + Rose-Gold Glow Ring */}
           <div
             className="reveal-item relative flex h-[285px] w-full items-center justify-center overflow-hidden sm:h-[430px] sm:overflow-visible lg:col-span-7 lg:h-[490px]"
             style={{ '--reveal-delay': '240ms', perspective: '1150px' } as React.CSSProperties}
           >
-            {/* Glowing lime-green orbital light ring */}
+            {/* Glowing cherry-rose orbital light ring */}
             <svg
               aria-hidden="true"
               viewBox="0 0 520 320"
               className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
             >
               <defs>
-                <filter id="greenOrbitGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <filter id="roseOrbitGlow" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="5" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
@@ -99,10 +99,10 @@ export function WebDevelopmentSection() {
                 ry="102"
                 transform="rotate(-11 265 170)"
                 fill="none"
-                stroke="#B8EE64"
-                strokeOpacity="0.65"
+                stroke="#F7A6C4"
+                strokeOpacity="0.62"
                 strokeWidth="1.6"
-                filter="url(#greenOrbitGlow)"
+                filter="url(#roseOrbitGlow)"
               />
               <ellipse
                 cx="265"
@@ -111,8 +111,8 @@ export function WebDevelopmentSection() {
                 ry="88"
                 transform="rotate(-11 265 170)"
                 fill="none"
-                stroke="#F5B2CC"
-                strokeOpacity="0.28"
+                stroke="#F5D28A"
+                strokeOpacity="0.34"
                 strokeWidth="1.1"
               />
             </svg>
@@ -148,20 +148,20 @@ export function WebDevelopmentSection() {
                     <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
                     <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
                   </div>
-                  <span className="font-mono text-[9px] text-[#A9D96E]/80">cherry-ui.tsx</span>
+                  <span className="font-mono text-[9px] text-[#F7B7CE]/85">cherry-ui.tsx</span>
                 </div>
                 <div className="mt-3.5 space-y-2 font-mono text-[10px] leading-relaxed">
                   <div className="flex items-center gap-2">
                     <span className="h-1.5 w-8 rounded-full bg-[#F4A8C6]/75" />
-                    <span className="h-1.5 w-14 rounded-full bg-[#C5F075]/80" />
+                    <span className="h-1.5 w-14 rounded-full bg-[#F5D28A]/80" />
                   </div>
                   <div className="flex items-center gap-2 pl-4">
                     <span className="h-1.5 w-16 rounded-full bg-white/40" />
-                    <span className="h-1.5 w-10 rounded-full bg-[#C5F075]/75" />
+                    <span className="h-1.5 w-10 rounded-full bg-[#F7A6C4]/75" />
                   </div>
                   <div className="flex items-center gap-2 pl-6">
-                    <span className="h-1.5 w-20 rounded-full bg-[#C5F075]/90" />
-                    <span className="h-1.5 w-8 rounded-full bg-[#F4A8C6]/65" />
+                    <span className="h-1.5 w-20 rounded-full bg-[#F7A6C4]/90" />
+                    <span className="h-1.5 w-8 rounded-full bg-[#F5D28A]/65" />
                   </div>
                   <div className="flex items-center gap-2 pl-6">
                     <span className="h-1.5 w-12 rounded-full bg-white/35" />
@@ -180,7 +180,7 @@ export function WebDevelopmentSection() {
               {/* Floating translucent </> badge at bottom-left of code window */}
               <div
                 aria-hidden="true"
-                className="animate-float-gentle absolute bottom-[6%] left-[0%] z-30 flex h-11 w-12 items-center justify-center rounded-2xl border border-white/35 bg-gradient-to-br from-[#F4A8C6]/35 via-white/15 to-[#C5F075]/25 text-xs font-bold text-white shadow-[0_12px_30px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-lg sm:bottom-[8%] sm:left-[1%] sm:h-14 sm:w-16 sm:text-base"
+                className="animate-float-gentle absolute bottom-[6%] left-[0%] z-30 flex h-11 w-12 items-center justify-center rounded-2xl border border-white/35 bg-gradient-to-br from-[#F4A8C6]/35 via-white/15 to-[#F5D28A]/25 text-xs font-bold text-white shadow-[0_12px_30px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-lg sm:bottom-[8%] sm:left-[1%] sm:h-14 sm:w-16 sm:text-base"
                 style={{ transform: 'translateZ(65px)' }}
               >
                 &lt;/&gt;
@@ -218,7 +218,7 @@ export function WebDevelopmentSection() {
                     <h3 className="text-sm font-bold leading-tight text-white sm:text-lg">
                       Crafting Digital Experiences
                     </h3>
-                    <div className="mt-2.5 inline-flex rounded-full bg-[#A8D95F] px-3 py-1 text-[9px] font-bold text-[#0F180D] shadow-md sm:mt-3 sm:px-3.5 sm:text-[10px]">
+                    <div className="mt-2.5 inline-flex rounded-full bg-gradient-to-r from-[#FCE0EB] via-[#F4A8C6] to-[#E882AA] px-3 py-1 text-[9px] font-bold text-[#2B0F1E] shadow-md sm:mt-3 sm:px-3.5 sm:text-[10px]">
                       Get Started
                     </div>
                   </div>
@@ -258,17 +258,17 @@ export function WebDevelopmentSection() {
         onClose={() => setModalOpen(false)}
         title="Web Design & Development Process"
         subtitle="From architecture to production launch"
-        accent="green"
+        accent="pink"
       >
         <div className="grid gap-3 sm:grid-cols-2">
           {[
             { step: '01', title: 'Discovery & UX', desc: 'Information architecture, wireframes, and interaction design.' },
             { step: '02', title: 'Visual & Glass UI', desc: 'Bespoke typography, colour systems, and responsive layouts.' },
-            { step: '03', title: 'Engineering', desc: 'Next.js, TypeScript, WebGL/R3F, and accessible components.' },
+            { step: '03', title: 'Engineering', desc: 'Next.js, TypeScript, WebGL, and accessible components.' },
             { step: '04', title: 'Performance QA', desc: 'Core Web Vitals, reduced-motion, and cross-device verification.' },
           ].map((item) => (
-            <div key={item.step} className="rounded-2xl border border-[#A7D17B]/20 bg-white/5 p-4">
-              <span className="font-mono text-xs text-[#A7D17B]">{item.step}</span>
+            <div key={item.step} className="rounded-2xl border border-[#F3A7C4]/25 bg-white/5 p-4">
+              <span className="font-mono text-xs text-[#F7A6C4]">{item.step}</span>
               <h4 className="mt-1 font-semibold text-[#F7F3F5]">{item.title}</h4>
               <p className="mt-1 text-xs text-[#B7AEB4]">{item.desc}</p>
             </div>

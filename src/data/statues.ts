@@ -68,4 +68,6 @@ export const STATUES: StatueOption[] = [
   },
 ];
 
+export const DEFAULT_STATUE_INDEX = 2;
+
 export const getStatueThumbSrc = (src: string) => src.replace('/images/', '/images/thumbs/');

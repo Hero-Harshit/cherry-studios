@@ -37,8 +37,8 @@ export function HeroTreeModel() {
   const trunkImgRef = useRef<HTMLImageElement>(null);
   const treeImgRef = useRef<HTMLImageElement>(null);
 
-  const [trunkLoaded, setTrunkLoaded] = useState(false);
-  const [treeLoaded, setTreeLoaded] = useState(false);
+  const [trunkStatus, setTrunkStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+  const [treeStatus, setTreeStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
   const [introDone, setIntroDone] = useState(false);
   const [growStarted, setGrowStarted] = useState(false);
   const [settled, setSettled] = useState(false);
@@ -75,24 +75,36 @@ export function HeroTreeModel() {
   }, []);
 
   useEffect(() => {
-    if (trunkImgRef.current?.complete) setTrunkLoaded(true);
-    if (treeImgRef.current?.complete) setTreeLoaded(true);
+    const syncCached = () => {
+      const trunkEl = trunkImgRef.current;
+      if (trunkEl?.complete) {
+        setTrunkStatus(trunkEl.naturalWidth > 0 ? 'loaded' : 'error');
+      }
+      const treeEl = treeImgRef.current;
+      if (treeEl?.complete) {
+        setTreeStatus(treeEl.naturalWidth > 0 ? 'loaded' : 'error');
+      }
+    };
+    const id = requestAnimationFrame(syncCached);
+    return () => cancelAnimationFrame(id);
   }, []);
 
   // Wait for IntroCurtain completion
   useEffect(() => {
     if (document.documentElement.getAttribute('data-intro-done') === 'true') {
-      setIntroDone(true);
-      return;
+      const id = requestAnimationFrame(() => setIntroDone(true));
+      return () => cancelAnimationFrame(id);
     }
     const onIntroDone = () => setIntroDone(true);
     window.addEventListener('intro:complete', onIntroDone, { once: true });
     return () => window.removeEventListener('intro:complete', onIntroDone);
   }, []);
 
-  // Simultaneous timelapse: trunk grows up while 32 blossom clusters bud along grown branches
+  // Simultaneous timelapse: trunk grows up while 64 blossom clusters bud along grown branches
   useEffect(() => {
-    if (!introDone || !trunkLoaded || !treeLoaded) return;
+    const trunkReady = trunkStatus !== 'loading';
+    const treeReady = treeStatus !== 'loading';
+    if (!introDone || !trunkReady || !treeReady) return;
 
     const stageEl = treeStageRef.current;
     const trunkEl = trunkLayerRef.current;
@@ -100,17 +112,25 @@ export function HeroTreeModel() {
     const finalEl = finalTreeRef.current;
     if (!stageEl || !trunkEl || !finalEl) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const showImmediate = () => {
       stageEl.style.transform = 'translateZ(20px)';
-      trunkEl.style.opacity = '1';
+      trunkEl.style.opacity = trunkStatus === 'loaded' ? '1' : '0';
       trunkEl.style.webkitMaskImage = 'none';
       trunkEl.style.maskImage = 'none';
-      finalEl.style.opacity = '1';
+      finalEl.style.opacity = treeStatus === 'loaded' ? '1' : '0';
       setSettled(true);
-      return;
+    };
+
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      trunkStatus === 'error' ||
+      treeStatus === 'error'
+    ) {
+      const id = requestAnimationFrame(showImmediate);
+      return () => cancelAnimationFrame(id);
     }
 
-    setGrowStarted(true);
+    const startId = requestAnimationFrame(() => setGrowStarted(true));
 
     const maxClusterEnd =
       Math.max(...clusterTimings.map((c) => c.delayMs)) + CLUSTER_BLOOM_DURATION;
@@ -141,7 +161,7 @@ export function HeroTreeModel() {
       const scaleX = 0.96 + 0.04 * eTrunk;
       stageEl.style.transform = `translateZ(20px) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
 
-      // Smoothly crossfade unified full tree once all 32 clusters have bloomed
+      // Smoothly crossfade unified full tree once all 64 clusters have bloomed
       if (elapsed >= CROSSFADE_START) {
         const pFade = Math.min(1, (elapsed - CROSSFADE_START) / CROSSFADE_DURATION);
         finalEl.style.opacity = pFade.toFixed(3);
@@ -163,8 +183,11 @@ export function HeroTreeModel() {
     };
 
     raf = requestAnimationFrame(animateTimelapse);
-    return () => cancelAnimationFrame(raf);
-  }, [introDone, trunkLoaded, treeLoaded, clusterTimings]);
+    return () => {
+      cancelAnimationFrame(startId);
+      cancelAnimationFrame(raf);
+    };
+  }, [introDone, trunkStatus, treeStatus, clusterTimings]);
 
   // Rooted living breeze sway + 2.5D pointer tilt (completely stopped when hero is inactive)
   useEffect(() => {
@@ -273,9 +296,18 @@ export function HeroTreeModel() {
           {/* Exact 877:839 aspect stage so trunk, 64 blossom clusters, and full tree stay pixel-locked */}
           <div
             ref={treeStageRef}
+            role="button"
+            tabIndex={0}
+            aria-label="Trigger cherry blossom wind gust"
             onPointerEnter={triggerGust}
             onClick={triggerGust}
-            className="pointer-events-auto relative cursor-pointer"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                triggerGust();
+              }
+            }}
+            className="pointer-events-auto relative cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7B7CE]/55"
             style={{
               width: 'min(100cqw, calc(100cqh * 877 / 839))',
               height: 'min(100cqh, calc(100cqw * 839 / 877))',
@@ -300,12 +332,15 @@ export function HeroTreeModel() {
                 aria-hidden="true"
                 decoding="async"
                 fetchPriority="high"
-                onLoad={() => setTrunkLoaded(true)}
-                className="h-full w-full select-none object-contain drop-shadow-[0_24px_38px_rgba(20,8,16,0.55)]"
+                onLoad={() => setTrunkStatus('loaded')}
+                onError={() => setTrunkStatus('error')}
+                className={`h-full w-full select-none object-contain drop-shadow-[0_24px_38px_rgba(20,8,16,0.55)] ${
+                  trunkStatus === 'error' ? 'hidden' : ''
+                }`}
               />
             </div>
 
-            {/* 32 individual blossom clusters budding along the growing branches */}
+            {/* 64 individual blossom clusters budding along the growing branches */}
             {!settled && (
               <div
                 ref={clustersLayerRef}
@@ -318,7 +353,7 @@ export function HeroTreeModel() {
                     src={cluster.src}
                     alt=""
                     decoding="async"
-                    fetchPriority="high"
+                    fetchPriority="low"
                     className={`tree-cluster-bud absolute select-none ${growStarted ? 'tree-cluster-bud--active' : ''
                       }`}
                     style={
@@ -347,8 +382,11 @@ export function HeroTreeModel() {
                 alt="Japanese cherry blossom tree"
                 decoding="async"
                 fetchPriority="high"
-                onLoad={() => setTreeLoaded(true)}
-                className="h-full w-full select-none object-contain drop-shadow-[0_24px_38px_rgba(20,8,16,0.55)]"
+                onLoad={() => setTreeStatus('loaded')}
+                onError={() => setTreeStatus('error')}
+                className={`h-full w-full select-none object-contain drop-shadow-[0_24px_38px_rgba(20,8,16,0.55)] ${
+                  treeStatus === 'error' ? 'hidden' : ''
+                }`}
               />
             </div>
 

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Manrope, Cormorant_Garamond, Fraunces } from 'next/font/google';
+import { Manrope } from 'next/font/google';
 import './globals.css';
 import { MotionRuntime } from '@/components/layout/MotionRuntime';
 import { SakuraEffects } from '@/components/effects/SakuraEffects';
@@ -10,23 +10,26 @@ const manrope = Manrope({
   subsets: ['latin'],
 });
 
-const syne = Fraunces({
-  variable: '--font-syne',
-  subsets: ['latin'],
-  weight: ['600', '700'],
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: '--font-cormorant',
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
-});
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
+  ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: '/' } } : {}),
   title: 'Cherry Studios',
   description:
-    'Cherry Studios — A creative digital studio crafting 3D animation, video production, and web experiences.',
+    'Cherry Studios, a creative digital studio crafting 3D animation, video production, and web experiences.',
+  openGraph: {
+    title: 'Cherry Studios',
+    description:
+      'A creative digital studio crafting 3D animation, video production, and web experiences.',
+    siteName: 'Cherry Studios',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Cherry Studios',
+    description:
+      'A creative digital studio crafting 3D animation, video production, and web experiences.',
+  },
 };
 
 export const viewport: Viewport = {
@@ -38,10 +41,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${manrope.variable} ${syne.variable} ${cormorant.variable} antialiased`}
-    >
+    <html lang="en" className={`${manrope.variable} antialiased`}>
       <body className="min-h-screen">
         <IntroCurtain />
         <SakuraEffects />

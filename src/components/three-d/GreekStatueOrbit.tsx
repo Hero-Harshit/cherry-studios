@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { subscribeStageActive } from '@/lib/stage-active';
-import { STATUES, getStatueThumbSrc } from '@/data/statues';
+import { STATUES, DEFAULT_STATUE_INDEX, getStatueThumbSrc } from '@/data/statues';
 
 type GreekStatueOrbitProps = {
   onSelectTile?: (label: string) => void;
@@ -13,48 +13,36 @@ type GreekStatueOrbitProps = {
 const ORBIT_CARDS = [
   {
     id: 'c1',
-    label: '01 • Product CGI',
-    tag: 'LOOKDEV',
     topTint: 'rgba(244, 168, 198, 0.36)',
     midTint: 'rgba(59, 24, 41, 0.80)',
     botTint: 'rgba(22, 10, 17, 0.92)',
   },
   {
     id: 'c2',
-    label: '02 • Sculpting',
-    tag: 'CHARACTER',
     topTint: 'rgba(251, 229, 162, 0.30)',
     midTint: 'rgba(53, 23, 38, 0.80)',
     botTint: 'rgba(22, 10, 17, 0.92)',
   },
   {
     id: 'c3',
-    label: '03 • Motion Sim',
-    tag: 'DYNAMICS',
     topTint: 'rgba(240, 140, 180, 0.36)',
     midTint: 'rgba(58, 22, 40, 0.80)',
     botTint: 'rgba(22, 10, 17, 0.92)',
   },
   {
     id: 'c4',
-    label: '04 • Lighting',
-    tag: 'RENDER',
     topTint: 'rgba(229, 201, 149, 0.30)',
     midTint: 'rgba(46, 19, 34, 0.80)',
     botTint: 'rgba(22, 10, 17, 0.92)',
   },
   {
     id: 'c5',
-    label: '05 • Brand 3D',
-    tag: 'IDENTITY',
     topTint: 'rgba(247, 183, 206, 0.36)',
     midTint: 'rgba(60, 24, 42, 0.80)',
     botTint: 'rgba(22, 10, 17, 0.92)',
   },
   {
     id: 'c6',
-    label: '06 • Showreel',
-    tag: 'MOTION',
     topTint: 'rgba(244, 168, 198, 0.34)',
     midTint: 'rgba(51, 20, 36, 0.80)',
     botTint: 'rgba(22, 10, 17, 0.92)',
@@ -237,7 +225,7 @@ function paintCardCanvas(
 
 export function GreekStatueOrbit({
   onSelectTile,
-  statueIdx = 2,
+  statueIdx = DEFAULT_STATUE_INDEX,
 }: GreekStatueOrbitProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -256,7 +244,7 @@ export function GreekStatueOrbit({
     }
   }, [statueIdx]);
 
-  const activeStatue = STATUES[statueIdx] ?? STATUES[2];
+  const activeStatue = STATUES[statueIdx] ?? STATUES[DEFAULT_STATUE_INDEX];
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -289,7 +277,11 @@ export function GreekStatueOrbit({
 
     // Persistent decoded image cache so switching statues or previews is instantaneous
     const imgCache = new Map<string, HTMLImageElement>();
-    const loadImage = (src: string, onReady: (img: HTMLImageElement) => void) => {
+    const loadImage = (
+      src: string,
+      onReady: (img: HTMLImageElement) => void,
+      onError?: () => void
+    ) => {
       const cached = imgCache.get(src);
       if (cached && cached.complete && cached.naturalWidth > 0) {
         onReady(cached);
@@ -298,6 +290,14 @@ export function GreekStatueOrbit({
       const img = cached ?? new Image();
       imgCache.set(src, img);
       img.addEventListener('load', () => onReady(img), { once: true });
+      img.addEventListener(
+        'error',
+        () => {
+          imgCache.delete(src);
+          onError?.();
+        },
+        { once: true }
+      );
       if (!cached) img.src = src;
     };
 
@@ -380,7 +380,7 @@ export function GreekStatueOrbit({
 
     const cards: CardRuntime[] = ORBIT_CARDS.map((def, idx) => {
       const c2d = document.createElement('canvas');
-      paintCardCanvas(c2d, def, null, def.tag, `MODEL ${String(idx + 1).padStart(3, '0')}`);
+      paintCardCanvas(c2d, def, null, 'LOADING', `MODEL ${String(idx + 1).padStart(3, '0')}`);
       const tex = new THREE.CanvasTexture(c2d);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -396,7 +396,7 @@ export function GreekStatueOrbit({
         side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(cardGeo, mat);
-      mesh.userData = { cardIndex: idx, label: def.label };
+      mesh.userData = { cardIndex: idx, label: '' };
       scene.add(mesh);
 
       return {
@@ -510,8 +510,9 @@ export function GreekStatueOrbit({
         cards.map((c) => c.mesh),
         false
       );
-      if (hits.length > 0) {
-        const label = hits[0].object.userData.label as string | undefined;
+      const frontHit = hits.find((h) => h.object.position.z > -0.2);
+      if (frontHit) {
+        const label = frontHit.object.userData.label as string | undefined;
         if (label) onSelectTileRef.current?.(label);
       }
     };
@@ -610,9 +611,31 @@ export function GreekStatueOrbit({
       raf = requestAnimationFrame(tick);
     };
 
+    let contextLost = false;
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      syncTexturesForStatueIndex();
+      renderFrame(0);
+      if (isActive && !reducedMotion && !raf) {
+        lastTick = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
+
     const unsub = subscribeStageActive('section-3d', (active) => {
       isActive = active;
       if (active) {
+        if (contextLost) return;
         if (!reducedMotion && !raf) {
           lastTick = performance.now();
           raf = requestAnimationFrame(tick);
@@ -656,12 +679,19 @@ export function GreekStatueOrbit({
         return;
       }
 
-      loadImage(src, (img) => {
-        if (preloadCancelled) return;
-        img.decode?.().catch(() => {}).finally(() => {
+      loadImage(
+        src,
+        (img) => {
+          if (preloadCancelled) return;
+          img.decode?.().catch(() => {}).finally(() => {
+            scheduleIdle(preloadNextStatue);
+          });
+        },
+        () => {
+          if (preloadCancelled) return;
           scheduleIdle(preloadNextStatue);
-        });
-      });
+        }
+      );
     };
 
     const startIdlePreload = () => {
@@ -689,6 +719,8 @@ export function GreekStatueOrbit({
       ro.disconnect();
       window.removeEventListener('pointermove', onWindowMove);
       canvas.removeEventListener('click', onCanvasClick);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       statueGeo.dispose();
       statueMat.dispose();
       if (currentStatueTex) currentStatueTex.dispose();
