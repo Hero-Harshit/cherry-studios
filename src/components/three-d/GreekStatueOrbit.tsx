@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { subscribeStageActive } from '@/lib/stage-active';
 import { STATUES, DEFAULT_STATUE_INDEX, getStatueThumbSrc } from '@/data/statues';
@@ -227,6 +227,8 @@ export function GreekStatueOrbit({
   onSelectTile,
   statueIdx = DEFAULT_STATUE_INDEX,
 }: GreekStatueOrbitProps) {
+  const [shouldMountGl, setShouldMountGl] = useState(false);
+  const [glReady, setGlReady] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const statueIdxRef = useRef(statueIdx);
@@ -244,9 +246,34 @@ export function GreekStatueOrbit({
     }
   }, [statueIdx]);
 
+  // Lazy-mount WebGL context only when the 3D section approaches the viewport
+  useEffect(() => {
+    if (shouldMountGl) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    if (typeof IntersectionObserver !== 'function') {
+      const id = requestAnimationFrame(() => setShouldMountGl(true));
+      return () => cancelAnimationFrame(id);
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldMountGl(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '420px 0px' }
+    );
+    io.observe(stage);
+    return () => io.disconnect();
+  }, [shouldMountGl]);
+
   const activeStatue = STATUES[statueIdx] ?? STATUES[DEFAULT_STATUE_INDEX];
 
   useEffect(() => {
+    if (!shouldMountGl) return;
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     if (!stage || !canvas) return;
@@ -600,6 +627,7 @@ export function GreekStatueOrbit({
     };
 
     renderFrame(0);
+    const readyRaf = requestAnimationFrame(() => setGlReady(true));
     const tick = (now: number) => {
       if (!isActive) {
         raf = 0;
@@ -706,6 +734,7 @@ export function GreekStatueOrbit({
 
     return () => {
       preloadCancelled = true;
+      cancelAnimationFrame(readyRaf);
       window.removeEventListener('intro:complete', startIdlePreload);
       if (idleHandle !== null && typeof window.cancelIdleCallback === 'function') {
         window.cancelIdleCallback(idleHandle);
@@ -733,7 +762,7 @@ export function GreekStatueOrbit({
       });
       renderer.dispose();
     };
-  }, []);
+  }, [shouldMountGl]);
 
   return (
     <div className="relative flex w-full flex-col items-center">
@@ -751,12 +780,16 @@ export function GreekStatueOrbit({
           }}
         />
 
-        {/* Seamless 3D curved glass cards & central sculpture */}
-        <canvas
-          ref={canvasRef}
-          aria-label={`${activeStatue.alt} surrounded by six curved 3D showcase cards`}
-          className="relative z-10 h-full w-full transform-gpu touch-pan-y"
-        />
+        {/* Seamless 3D curved glass cards & central sculpture (lazy-mounted on proximity) */}
+        {shouldMountGl && (
+          <canvas
+            ref={canvasRef}
+            aria-label={`${activeStatue.alt} surrounded by six curved 3D showcase cards`}
+            className={`relative z-10 h-full w-full transform-gpu touch-pan-y transition-opacity duration-500 ${
+              glReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
       </div>
     </div>
   );

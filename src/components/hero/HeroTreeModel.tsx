@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { TREE_BLOSSOM_CLUSTERS } from '@/data/tree-clusters';
+import { TREE_BLOSSOM_CLUSTERS, TREE_CLUSTER_ATLAS } from '@/data/tree-clusters';
 import { subscribeStageActive } from '@/lib/stage-active';
 
 const CANOPY_PETALS = [
@@ -39,6 +39,7 @@ export function HeroTreeModel() {
 
   const [trunkStatus, setTrunkStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
   const [treeStatus, setTreeStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+  const [atlasStatus, setAtlasStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
   const [introDone, setIntroDone] = useState(false);
   const [growStarted, setGrowStarted] = useState(false);
   const [settled, setSettled] = useState(false);
@@ -75,6 +76,39 @@ export function HeroTreeModel() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    const atlasImg = new Image();
+    atlasImg.decoding = 'async';
+    atlasImg.addEventListener(
+      'load',
+      () => {
+        if (!cancelled) setAtlasStatus(atlasImg.naturalWidth > 0 ? 'loaded' : 'error');
+      },
+      { once: true }
+    );
+    atlasImg.addEventListener(
+      'error',
+      () => {
+        if (!cancelled) setAtlasStatus('error');
+      },
+      { once: true }
+    );
+    atlasImg.src = TREE_CLUSTER_ATLAS.src;
+    if (atlasImg.complete) {
+      const id = requestAnimationFrame(() => {
+        if (!cancelled) setAtlasStatus(atlasImg.naturalWidth > 0 ? 'loaded' : 'error');
+      });
+      return () => {
+        cancelled = true;
+        cancelAnimationFrame(id);
+      };
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     const syncCached = () => {
       const trunkEl = trunkImgRef.current;
       if (trunkEl?.complete) {
@@ -104,7 +138,8 @@ export function HeroTreeModel() {
   useEffect(() => {
     const trunkReady = trunkStatus !== 'loading';
     const treeReady = treeStatus !== 'loading';
-    if (!introDone || !trunkReady || !treeReady) return;
+    const atlasReady = atlasStatus !== 'loading';
+    if (!introDone || !trunkReady || !treeReady || !atlasReady) return;
 
     const stageEl = treeStageRef.current;
     const trunkEl = trunkLayerRef.current;
@@ -187,7 +222,7 @@ export function HeroTreeModel() {
       cancelAnimationFrame(startId);
       cancelAnimationFrame(raf);
     };
-  }, [introDone, trunkStatus, treeStatus, clusterTimings]);
+  }, [introDone, trunkStatus, treeStatus, atlasStatus, clusterTimings]);
 
   // Rooted living breeze sway + 2.5D pointer tilt (completely stopped when hero is inactive)
   useEffect(() => {
@@ -340,33 +375,48 @@ export function HeroTreeModel() {
               />
             </div>
 
-            {/* 64 individual blossom clusters budding along the growing branches */}
-            {!settled && (
+            {/* 64 individual blossom clusters rendered from a single padded sprite atlas */}
+            {!settled && atlasStatus !== 'error' && (
               <div
                 ref={clustersLayerRef}
                 className="pointer-events-none absolute inset-0"
                 aria-hidden="true"
               >
-                {clusterTimings.map((cluster) => (
-                  <img
-                    key={cluster.id}
-                    src={cluster.src}
-                    alt=""
-                    decoding="async"
-                    fetchPriority="low"
-                    className={`tree-cluster-bud absolute select-none ${growStarted ? 'tree-cluster-bud--active' : ''
+                {clusterTimings.map((cluster) => {
+                  const aw = TREE_CLUSTER_ATLAS.width;
+                  const ah = TREE_CLUSTER_ATLAS.height;
+                  const bgSizeX = (aw / cluster.atlasW) * 100;
+                  const bgSizeY = (ah / cluster.atlasH) * 100;
+                  const bgPosX =
+                    aw === cluster.atlasW
+                      ? 0
+                      : (cluster.atlasX / (aw - cluster.atlasW)) * 100;
+                  const bgPosY =
+                    ah === cluster.atlasH
+                      ? 0
+                      : (cluster.atlasY / (ah - cluster.atlasH)) * 100;
+                  return (
+                    <div
+                      key={cluster.id}
+                      className={`tree-cluster-bud absolute select-none ${
+                        growStarted ? 'tree-cluster-bud--active' : ''
                       }`}
-                    style={
-                      {
-                        left: `${cluster.leftPct}%`,
-                        top: `${cluster.topPct}%`,
-                        width: `${cluster.widthPct}%`,
-                        height: `${cluster.heightPct}%`,
-                        '--bud-delay': `${cluster.delayMs}ms`,
-                      } as React.CSSProperties
-                    }
-                  />
-                ))}
+                      style={
+                        {
+                          left: `${cluster.leftPct}%`,
+                          top: `${cluster.topPct}%`,
+                          width: `${cluster.widthPct}%`,
+                          height: `${cluster.heightPct}%`,
+                          backgroundImage: `url("${TREE_CLUSTER_ATLAS.src}")`,
+                          backgroundRepeat: 'no-repeat',
+                          backgroundSize: `${bgSizeX.toFixed(4)}% ${bgSizeY.toFixed(4)}%`,
+                          backgroundPosition: `${bgPosX.toFixed(4)}% ${bgPosY.toFixed(4)}%`,
+                          '--bud-delay': `${cluster.delayMs}ms`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  );
+                })}
               </div>
             )}
 

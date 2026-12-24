@@ -8,7 +8,7 @@ A creative digital studio showcase crafted for **Cherry Studios**, designed arou
 
 - **5 Interactive Pages**: Full-viewport sections covering Studio Hero, 3D Models & Animation, Video Production & Editing, Website Design & Development, and Founders.
 - **10 Classical Sculpture Models**: Custom background-removed marble and bronze statues (`David Marble`, `Apollo Statue`, `Helios Marble`, `Bronze Youth`, `Heracles Marble`, `Titan Marble`, `Hermes Marble`, `Aphrodite Marble`, `Kallipygos Marble`, and `Muse Ivory`), paired with 10 lightweight low-resolution thumbnails for the orbiting showcase cards.
-- **128 Custom Visual Assets**: Including 17 individual organic branch and blossom alphabet WebP cutouts, 64 canopy blossom cluster assets, 21 production strip frames, 10 full-resolution statue cutouts, 10 card thumbnails, 3 founder portraits, and 3 hero tree and background layers.
+- **65 Custom Visual Assets**: Including 17 individual organic branch and blossom alphabet WebP cutouts, 1 packed canopy sprite atlas (64 blossom clusters), 21 production strip frames, 10 full-resolution statue cutouts, 10 card thumbnails, 3 founder portraits, and 3 hero tree and background layers.
 - **Collapsible Golden Top Bar**: Minimalist golden `Cherry Studios` navigation pill on the top-left (expanding horizontally to jump across all 5 pages) and a matching golden `Connect` pill on the top-right linking to GitHub and LinkedIn.
 
 ---
@@ -18,7 +18,7 @@ A creative digital studio showcase crafted for **Cherry Studios**, designed arou
 ### 1. Hero (`We Make Ideas Bloom`)
 - **Full-Screen Pixel Curtain Reveal**: Smooth mosaic curtain transition that covers the entire viewport (including the navbar and edges) before revealing the studio stage.
 - **Custom Branch & Blossom Typography**: `WE MAKE IDEAS` rendered from 17 individual wood-bark letter cutouts and `BLOOM.` crafted from cherry blossom textures, paired with floating blossoms and subtle ambient sway.
-- **Realistic Growing Sakura Tree**: Bottom-up branch growth synced with 64 canopy blossom clusters, pulsing champagne-gold halo rings behind the canopy, subtle breeze motion, and an interactive wind-gust petal burst on hover or click.
+- **Realistic Growing Sakura Tree**: Bottom-up branch growth synced with 64 canopy blossom clusters packed into a single padded WebP sprite atlas, pulsing champagne-gold halo rings behind the canopy, subtle breeze motion, and an interactive wind-gust petal burst on hover or click.
 - **Tactile Velvet Spotlight**: Faint rose-gold radial glow tracking pointer movement across the hero card.
 
 ### 2. 3D Models & Animation
