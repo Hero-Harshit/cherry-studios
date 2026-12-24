@@ -84,7 +84,7 @@ export function HeroSection() {
   };
 
   return (
-    <SectionStage id="section-hero" stringId="stage-hero" variant="hero">
+    <SectionStage id="section-hero" variant="hero">
       <div className="flex flex-col items-center">
         <article
           ref={cardRef}
@@ -198,10 +198,6 @@ export function HeroSection() {
       >
         <button
           type="button"
-          string="magnetic"
-          string-id="hero-scroll-cta"
-          string-strength="0.18"
-          string-radius="120"
           onClick={() => scrollToSection('#section-3d')}
           className="magnetic-button inline-flex items-center gap-2.5 bg-transparent px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-white transition duration-200 hover:-translate-y-0.5 hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-white/40"
         >

@@ -91,7 +91,7 @@ export function IntroCurtain() {
     const assets: string[] = [
       ...HERO_CORE_ASSETS,
       ...HERO_LETTER_ASSETS,
-      ...(isMobile ? [] : ['/images/hero-sakura-background.png']),
+      ...(isMobile ? [] : ['/images/hero-sakura-background.webp']),
     ];
 
     const totalTasks = assets.length + 1; // +1 for fonts

@@ -24,8 +24,8 @@ export function VideoProductionSection() {
   }, [selectedFrame]);
 
   return (
-    <SectionStage id="section-video" stringId="stage-video">
-      <GlassSectionCard tone="amber" spotlightId="video-card-spotlight">
+    <SectionStage id="section-video">
+      <GlassSectionCard tone="amber">
         {/* Full-bleed motion film-strip background */}
         <div className="absolute inset-0 z-0">
           <EdgeBlurMarqueeHero rowImages={VIDEO_ROW_IMAGES} />
@@ -107,10 +107,6 @@ export function VideoProductionSection() {
             >
               <button
                 type="button"
-                string="magnetic"
-                string-id="video-watch-cta"
-                string-strength="0.2"
-                string-radius="120"
                 onClick={() => setModalOpen(true)}
                 className="magnetic-button inline-flex min-h-[44px] items-center gap-2.5 rounded-full border px-7 py-3 text-xs font-bold tracking-[0.06em] text-[#1A1008] transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-white"
                 style={{

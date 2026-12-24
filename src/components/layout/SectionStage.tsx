@@ -5,7 +5,6 @@ import { registerStage } from '@/lib/stage-active';
 
 type SectionStageProps = {
   id: string;
-  stringId?: string;
   variant?: 'default' | 'founders' | 'hero';
   children: React.ReactNode;
   className?: string;

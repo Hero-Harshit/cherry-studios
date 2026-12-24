@@ -11,15 +11,15 @@ export function FoundersSection() {
   const activeFounder = FOUNDERS[selectedIndex];
 
   return (
-    <SectionStage id="section-founders" stringId="stage-founders" variant="founders">
-      <GlassSectionCard tone="founders" spotlightId="founders-card-spotlight">
+    <SectionStage id="section-founders" variant="founders">
+      <GlassSectionCard tone="founders">
         {/* Top-left & top-right cherry blossom branches from available hero asset */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 opacity-60"
           style={{
             backgroundImage:
-              'radial-gradient(55% 65% at 50% 55%, rgba(16, 7, 13, 0.88) 0%, rgba(14, 6, 11, 0.65) 55%, rgba(12, 5, 10, 0.35) 100%), url("/images/hero-sakura-background.png")',
+              'radial-gradient(55% 65% at 50% 55%, rgba(16, 7, 13, 0.88) 0%, rgba(14, 6, 11, 0.65) 55%, rgba(12, 5, 10, 0.35) 100%), url("/images/hero-sakura-background.webp")',
             backgroundSize: 'cover',
             backgroundPosition: 'top center',
           }}

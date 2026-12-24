@@ -12,8 +12,8 @@ export function WebDevelopmentSection() {
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
-    <SectionStage id="section-web" stringId="stage-web">
-      <GlassSectionCard tone="green" spotlightId="web-card-spotlight">
+    <SectionStage id="section-web">
+      <GlassSectionCard tone="green">
         {/* Atmospheric cherry-plum velvet glow matching the rest of the site */}
         <div
           aria-hidden="true"
@@ -59,10 +59,6 @@ export function WebDevelopmentSection() {
             >
               <button
                 type="button"
-                string="magnetic"
-                string-id="web-process-cta"
-                string-strength="0.18"
-                string-radius="120"
                 onClick={() => setModalOpen(true)}
                 className="magnetic-button mt-6 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/30 bg-white/[0.11] px-6 py-3 text-xs font-semibold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_8px_22px_rgba(0,0,0,0.4)] transition duration-200 hover:-translate-y-0.5 hover:border-[#F7A6C4]/55 hover:bg-white/[0.16] focus:outline-none focus:ring-2 focus:ring-[#F7A6C4] sm:mt-7"
               >
@@ -211,7 +207,7 @@ export function WebDevelopmentSection() {
                     className="absolute inset-0 bg-cover bg-center opacity-80"
                     style={{
                       backgroundImage:
-                        'linear-gradient(95deg, rgba(22, 10, 17, 0.88) 0%, rgba(36, 15, 26, 0.55) 55%, rgba(28, 12, 20, 0.35) 100%), url("/images/hero-sakura-background.png")',
+                        'linear-gradient(95deg, rgba(22, 10, 17, 0.88) 0%, rgba(36, 15, 26, 0.55) 55%, rgba(28, 12, 20, 0.35) 100%), url("/images/hero-sakura-background.webp")',
                     }}
                   />
 

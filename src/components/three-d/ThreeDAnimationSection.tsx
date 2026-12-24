@@ -23,15 +23,15 @@ export function ThreeDAnimationSection() {
   };
 
   return (
-    <SectionStage id="section-3d" stringId="stage-3d">
-      <GlassSectionCard tone="pink" spotlightId="3d-card-spotlight">
+    <SectionStage id="section-3d">
+      <GlassSectionCard tone="pink">
         {/* Photorealistic cherry blossom background asset matching the landing page */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 opacity-55"
           style={{
             backgroundImage:
-              'linear-gradient(125deg, rgba(16, 6, 12, 0.58) 0%, rgba(28, 10, 20, 0.72) 52%, rgba(14, 5, 10, 0.85) 100%), url("/images/hero-sakura-background.png")',
+              'linear-gradient(125deg, rgba(16, 6, 12, 0.58) 0%, rgba(28, 10, 20, 0.72) 52%, rgba(14, 5, 10, 0.85) 100%), url("/images/hero-sakura-background.webp")',
             backgroundSize: 'cover',
             backgroundPosition: 'left top',
           }}
@@ -77,10 +77,6 @@ export function ThreeDAnimationSection() {
             >
               <button
                 type="button"
-                string="magnetic"
-                string-id="3d-explore-cta"
-                string-strength="0.18"
-                string-radius="120"
                 onClick={() => openViewer('3D Models Collection')}
                 className="magnetic-button mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full border px-6 py-3 text-xs font-bold tracking-[0.04em] text-[#2B0F1E] transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-white sm:mt-7"
                 style={{

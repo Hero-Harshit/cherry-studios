@@ -534,7 +534,7 @@ html[data-intro-done="true"] .section-stage[data-active="true"] .reveal-item {
       rgba(18, 7, 15, 0.36) 0%,
       rgba(36, 12, 26, 0.16) 44%,
       rgba(68, 25, 45, 0.06) 100%),
-    url('/images/hero-sakura-background.png');
+    url('/images/hero-sakura-background.webp');
   background-size: cover;
   background-position: center center;
 }

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Manrope } from 'next/font/google';
 import './globals.css';
-import { MotionRuntime } from '@/components/layout/MotionRuntime';
 import { SakuraEffects } from '@/components/effects/SakuraEffects';
 import { IntroCurtain } from '@/components/layout/IntroCurtain';
 
@@ -46,7 +45,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <IntroCurtain />
         <SakuraEffects />
         {children}
-        <MotionRuntime />
       </body>
     </html>
   );
