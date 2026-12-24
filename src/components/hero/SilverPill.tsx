@@ -24,29 +24,29 @@ export function SilverPill({ label, startDelay, onClick }: SilverPillProps) {
         textShadow: '0 1px 8px rgba(226, 232, 240, 0.22)',
       }}
     >
-      {/* Subtle static silver glow behind the pill */}
+      {/* Subtle static silver glow behind the pill (pure radial gradient, zero blur pass) */}
       <span
         aria-hidden="true"
-        className="studio-badge-glow pointer-events-none absolute -inset-x-3 -inset-y-2 rounded-full blur-md"
+        className="studio-badge-glow pointer-events-none absolute -inset-x-4 -inset-y-3 rounded-full"
         style={
           {
             background:
-              'radial-gradient(ellipse at center, rgba(226, 232, 240, 0.22) 0%, rgba(203, 213, 225, 0.08) 55%, transparent 78%)',
+              'radial-gradient(ellipse at center, rgba(226, 232, 240, 0.20) 0%, rgba(203, 213, 225, 0.08) 42%, transparent 72%)',
             '--glow-delay': `${glowDelay}ms`,
           } as React.CSSProperties
         }
       />
 
-      {/* Frosted light-silver glass fill */}
+      {/* Frosted light-silver glass fill (lightweight translucent gradient without stacked backdrop-blur) */}
       <span
         aria-hidden="true"
-        className="studio-badge-glass pointer-events-none absolute inset-0 rounded-full backdrop-blur-md"
+        className="studio-badge-glass pointer-events-none absolute inset-0 rounded-full"
         style={
           {
             background:
-              'linear-gradient(135deg, rgba(226, 232, 240, 0.12), rgba(148, 163, 184, 0.05))',
+              'linear-gradient(135deg, rgba(226, 232, 240, 0.14), rgba(148, 163, 184, 0.06))',
             boxShadow:
-              'inset 0 1px 0 rgba(241, 245, 249, 0.28), 0 4px 16px rgba(15, 23, 42, 0.22)',
+              'inset 0 1px 0 rgba(241, 245, 249, 0.28), 0 4px 14px rgba(15, 23, 42, 0.22)',
             '--glass-delay': `${glassDelay}ms`,
           } as React.CSSProperties
         }

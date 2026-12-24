@@ -3,6 +3,7 @@
 type ActiveListener = (active: boolean) => void;
 
 const stageElements = new Map<string, HTMLElement>();
+const visibleRatios = new Map<string, number>();
 const listeners = new Map<string, Set<ActiveListener>>();
 const activeStates = new Map<string, boolean>();
 
@@ -37,21 +38,24 @@ function evaluateActiveStage() {
     return;
   }
 
-  const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+  // Pick section with highest IntersectionObserver ratio (zero getBoundingClientRect() during scroll)
   let bestId: string | null = null;
-  let bestVisiblePx = 0;
+  let bestRatio = 0;
 
-  stageElements.forEach((el, id) => {
-    const rect = el.getBoundingClientRect();
-    const visiblePx = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
-    if (visiblePx > bestVisiblePx) {
-      bestVisiblePx = visiblePx;
+  stageElements.forEach((_, id) => {
+    const ratio = visibleRatios.get(id) ?? 0;
+    if (ratio > bestRatio) {
+      bestRatio = ratio;
       bestId = id;
     }
   });
 
   if (!bestId && stageElements.size > 0) {
     bestId = currentActiveId ?? Array.from(stageElements.keys())[0];
+  }
+
+  if (bestId && bestId === currentActiveId && activeStates.get(bestId) === true) {
+    return;
   }
 
   currentActiveId = bestId;
@@ -71,18 +75,23 @@ function ensureObserver() {
 
   if (!observer) {
     observer = new IntersectionObserver(
-      () => {
+      (entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          const entry = entries[i];
+          const id = (entry.target as HTMLElement).id;
+          if (id) {
+            visibleRatios.set(id, entry.intersectionRatio);
+          }
+        }
         scheduleEvaluate();
       },
-      { threshold: [0, 0.15, 0.35, 0.5, 0.65, 0.85] }
+      { threshold: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1] }
     );
   }
 
   if (!globalListenersAttached) {
     globalListenersAttached = true;
     document.addEventListener('visibilitychange', scheduleEvaluate);
-    window.addEventListener('resize', scheduleEvaluate, { passive: true });
-    window.addEventListener('scroll', scheduleEvaluate, { passive: true });
   }
 }
 
@@ -96,6 +105,7 @@ export function registerStage(id: string, el: HTMLElement): () => void {
   return () => {
     observer?.unobserve(el);
     stageElements.delete(id);
+    visibleRatios.delete(id);
     activeStates.delete(id);
 
     if (stageElements.size === 0) {
@@ -104,8 +114,6 @@ export function registerStage(id: string, el: HTMLElement): () => void {
       if (globalListenersAttached) {
         globalListenersAttached = false;
         document.removeEventListener('visibilitychange', scheduleEvaluate);
-        window.removeEventListener('resize', scheduleEvaluate);
-        window.removeEventListener('scroll', scheduleEvaluate);
       }
     }
   };

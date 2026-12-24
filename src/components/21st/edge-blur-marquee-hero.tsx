@@ -15,7 +15,7 @@ export type EdgeBlurMarqueeHeroProps = {
 };
 
 const CARDS_PER_ROW = 9;
-const ROW_SPEEDS = [0.052, 0.062, 0.048]; // normalized progress per second (left -> right)
+const ROW_SPEEDS = [0.036, 0.044, 0.032]; // calm cinematic glide left -> right
 const ROW_OFFSETS = [0, 0.06, 0.03];
 
 export default function EdgeBlurMarqueeHero({ rowImages }: EdgeBlurMarqueeHeroProps) {
@@ -28,10 +28,22 @@ export default function EdgeBlurMarqueeHero({ rowImages }: EdgeBlurMarqueeHeroPr
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let isActive = false;
+    let hostW = host.clientWidth || 1200;
+    let hostH = host.clientHeight || 640;
+
+    // Cache host dimensions via ResizeObserver so rAF loop causes zero layout reads/thrash
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect && rect.width > 0 && rect.height > 0) {
+        hostW = rect.width;
+        hostH = rect.height;
+      }
+    });
+    ro.observe(host);
 
     const layoutFrames = (elapsedSec: number) => {
-      const w = host.clientWidth || 1200;
-      const h = host.clientHeight || 640;
+      const w = hostW;
+      const h = hostH;
       const isNarrow = w < 640;
       // Spread across ~1.22x container width on desktop, tuned tighter for mobile portrait walls
       const halfSpanX = isNarrow ? w * 0.72 : w * 0.54;
@@ -109,6 +121,7 @@ export default function EdgeBlurMarqueeHero({ rowImages }: EdgeBlurMarqueeHeroPr
     });
 
     return () => {
+      ro.disconnect();
       unsub();
       if (raf) cancelAnimationFrame(raf);
     };
@@ -140,7 +153,7 @@ export default function EdgeBlurMarqueeHero({ rowImages }: EdgeBlurMarqueeHeroPr
                   if (!cardRefs.current[rowIdx]) cardRefs.current[rowIdx] = [];
                   cardRefs.current[rowIdx][cardIdx] = node;
                 }}
-                className={`absolute h-24 w-36 overflow-hidden rounded-xl border border-[#F5D28A]/35 bg-gradient-to-br ${item.tone} shadow-[0_12px_30px_rgba(0,0,0,0.65)] will-change-transform sm:h-36 sm:w-56 lg:h-40 lg:w-64`}
+                className={`absolute h-24 w-36 overflow-hidden rounded-xl border border-[#F5D28A]/35 bg-gradient-to-br ${item.tone} will-change-transform sm:h-36 sm:w-56 lg:h-40 lg:w-64`}
                 style={{ transformStyle: 'preserve-3d' }}
               >
                 <img

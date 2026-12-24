@@ -39,7 +39,7 @@ const BLOOM_LETTERS: LetterSprite[] = [
 function LetterWord({
   letters,
   sizeClass = 'hero-letter-word',
-  shadow = 'drop-shadow-[0_10px_22px_rgba(12,3,6,0.72)]',
+  shadow = 'drop-shadow-[0_8px_16px_rgba(12,3,6,0.62)]',
   sway = true,
 }: {
   letters: LetterSprite[];
@@ -48,7 +48,7 @@ function LetterWord({
   sway?: boolean;
 }) {
   return (
-    <span className={`inline-flex shrink-0 items-end gap-[0.04em] ${sizeClass}`}>
+    <span className={`inline-flex shrink-0 items-end gap-[0.04em] ${shadow} ${sizeClass}`}>
       {letters.map((letter, idx) => (
         <span key={`${letter.src}-${idx}`} className="inline-block">
           <img
@@ -56,7 +56,7 @@ function LetterWord({
             alt=""
             aria-hidden="true"
             decoding="async"
-            className={`w-auto select-none object-contain ${shadow} ${sway ? 'branch-letter-float' : ''}`}
+            className={`w-auto select-none object-contain ${sway ? 'branch-letter-float' : ''}`}
             style={{
               height: 'var(--letter-h, clamp(2.9rem, 5.15vw, 5.25rem))',
               animationDelay: sway ? `${(idx * 0.45).toFixed(2)}s` : undefined,
@@ -98,7 +98,6 @@ function SakuraFlower({
           '--flower-rot': `${rotate}deg`,
           '--enter-delay': `${delay}ms`,
           '--sway-delay': `${swayDelay}s`,
-          filter: 'drop-shadow(0 0 6px rgba(255, 185, 214, 0.7))',
         } as React.CSSProperties
       }
     >
@@ -151,7 +150,6 @@ function Sparkle({
           height: size,
           '--enter-delay': `${delay}ms`,
           '--twinkle-delay': `${twinkleDelay}s`,
-          filter: 'drop-shadow(0 0 4px rgba(255, 224, 238, 0.9))',
         } as React.CSSProperties
       }
     >
@@ -206,7 +204,7 @@ export function HeroHeadline() {
       {/* Line 1: WE MAKE */}
       <span
         className="reveal-item flex flex-nowrap items-end justify-center gap-x-[clamp(0.55rem,2.6vw,1.65rem)] lg:justify-start"
-        style={{ '--reveal-delay': '280ms' } as React.CSSProperties}
+        style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
       >
         <LetterWord letters={WE_LETTERS} />
         <LetterWord letters={MAKE_LETTERS} />
@@ -215,7 +213,7 @@ export function HeroHeadline() {
       {/* Line 2: IDEAS */}
       <span
         className="reveal-item flex flex-nowrap items-end justify-center lg:justify-start"
-        style={{ '--reveal-delay': '620ms' } as React.CSSProperties}
+        style={{ '--reveal-delay': '480ms' } as React.CSSProperties}
       >
         <LetterWord letters={IDEAS_LETTERS} />
       </span>
@@ -223,27 +221,27 @@ export function HeroHeadline() {
       {/* Line 3: BLOOM. */}
       <span
         className="reveal-item relative mt-0.5 flex flex-nowrap items-end justify-center lg:justify-start"
-        style={{ '--reveal-delay': '960ms' } as React.CSSProperties}
+        style={{ '--reveal-delay': '900ms' } as React.CSSProperties}
       >
         <LetterWord
           letters={BLOOM_LETTERS}
           sizeClass="hero-letter-bloom"
           shadow="drop-shadow-[0_6px_20px_rgba(240,142,182,0.45)]"
         />
-        <SakuraFlower x="6%" y="-6%" size={21} rotate={-12} delay={1500} swayDelay={0.2} />
-        <SakuraFlower x="27%" y="54%" size={17} rotate={18} delay={1600} swayDelay={1.1} />
-        <SakuraFlower x="46%" y="-4%" size={22} rotate={8} delay={1700} swayDelay={2.0} />
-        <SakuraFlower x="68%" y="48%" size={18} rotate={-22} delay={1780} swayDelay={0.7} />
-        <SakuraFlower x="84%" y="8%" size={17} rotate={24} delay={1860} swayDelay={1.6} />
+        <SakuraFlower x="6%" y="-6%" size={21} rotate={-12} delay={1520} swayDelay={0.2} />
+        <SakuraFlower x="27%" y="54%" size={17} rotate={18} delay={1660} swayDelay={1.1} />
+        <SakuraFlower x="46%" y="-4%" size={22} rotate={8} delay={1800} swayDelay={2.0} />
+        <SakuraFlower x="68%" y="48%" size={18} rotate={-22} delay={1920} swayDelay={0.7} />
+        <SakuraFlower x="84%" y="8%" size={17} rotate={24} delay={2040} swayDelay={1.6} />
 
-        <Sparkle x="-3%" y="18%" size={10} delay={1650} twinkleDelay={0.3} />
-        <Sparkle x="34%" y="-14%" size={9} delay={1750} twinkleDelay={1.2} />
-        <Sparkle x="60%" y="84%" size={10} delay={1840} twinkleDelay={2.1} />
-        <Sparkle x="99%" y="28%" size={11} delay={1920} twinkleDelay={0.8} />
+        <Sparkle x="-3%" y="18%" size={10} delay={1740} twinkleDelay={0.3} />
+        <Sparkle x="34%" y="-14%" size={9} delay={1880} twinkleDelay={1.2} />
+        <Sparkle x="60%" y="84%" size={10} delay={2000} twinkleDelay={2.1} />
+        <Sparkle x="99%" y="28%" size={11} delay={2120} twinkleDelay={0.8} />
 
-        <FloatingPetal x="14%" y="32%" size={12} delay={2.1} />
-        <FloatingPetal x="52%" y="22%" size={10} delay={3.9} />
-        <FloatingPetal x="78%" y="40%" size={11} delay={3.0} />
+        <FloatingPetal x="14%" y="32%" size={12} delay={2.8} />
+        <FloatingPetal x="52%" y="22%" size={10} delay={4.9} />
+        <FloatingPetal x="78%" y="40%" size={11} delay={3.8} />
       </span>
     </h1>
   );

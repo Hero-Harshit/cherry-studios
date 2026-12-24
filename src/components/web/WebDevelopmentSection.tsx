@@ -64,7 +64,7 @@ export function WebDevelopmentSection() {
                 string-strength="0.18"
                 string-radius="120"
                 onClick={() => setModalOpen(true)}
-                className="magnetic-button mt-6 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/30 bg-white/[0.09] px-6 py-3 text-xs font-semibold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-[#F7A6C4]/55 hover:bg-white/[0.14] focus:outline-none focus:ring-2 focus:ring-[#F7A6C4] sm:mt-7"
+                className="magnetic-button mt-6 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/30 bg-white/[0.11] px-6 py-3 text-xs font-semibold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_8px_22px_rgba(0,0,0,0.4)] transition duration-200 hover:-translate-y-0.5 hover:border-[#F7A6C4]/55 hover:bg-white/[0.16] focus:outline-none focus:ring-2 focus:ring-[#F7A6C4] sm:mt-7"
               >
                 <span>See Our Process</span>
                 <ArrowUpRight className="h-4 w-4 text-[#F7A6C4]" />
@@ -77,21 +77,12 @@ export function WebDevelopmentSection() {
             className="reveal-item relative flex h-[285px] w-full items-center justify-center overflow-hidden sm:h-[430px] sm:overflow-visible lg:col-span-7 lg:h-[490px]"
             style={{ '--reveal-delay': '240ms', perspective: '1150px' } as React.CSSProperties}
           >
-            {/* Glowing cherry-rose orbital light ring */}
+            {/* Glowing cherry-rose orbital light ring (dual-stroke glow, zero SVG feGaussianBlur) */}
             <svg
               aria-hidden="true"
               viewBox="0 0 520 320"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-85"
             >
-              <defs>
-                <filter id="roseOrbitGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="5" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
               <ellipse
                 cx="265"
                 cy="170"
@@ -100,9 +91,19 @@ export function WebDevelopmentSection() {
                 transform="rotate(-11 265 170)"
                 fill="none"
                 stroke="#F7A6C4"
-                strokeOpacity="0.62"
+                strokeOpacity="0.18"
+                strokeWidth="8"
+              />
+              <ellipse
+                cx="265"
+                cy="170"
+                rx="215"
+                ry="102"
+                transform="rotate(-11 265 170)"
+                fill="none"
+                stroke="#F7A6C4"
+                strokeOpacity="0.65"
                 strokeWidth="1.6"
-                filter="url(#roseOrbitGlow)"
               />
               <ellipse
                 cx="265"
@@ -127,7 +128,7 @@ export function WebDevelopmentSection() {
             >
               {/* Window 1 (Back-most peeking browser header) */}
               <div
-                className="absolute right-[10%] top-[2%] hidden h-56 w-[62%] rounded-2xl border border-white/20 bg-[#1B0E17]/85 p-3 shadow-2xl backdrop-blur-md sm:block"
+                className="absolute right-[10%] top-[2%] hidden h-56 w-[62%] rounded-2xl border border-white/20 bg-[#1B0E17]/92 p-3 shadow-2xl sm:block"
                 style={{ transform: 'translateZ(-50px)' }}
               >
                 <div className="flex items-center gap-1.5">
@@ -139,7 +140,7 @@ export function WebDevelopmentSection() {
 
               {/* Window 2 (Middle Dark Code Editor Window) */}
               <div
-                className="absolute left-[2%] top-[12%] z-10 h-60 w-[76%] rounded-2xl border border-white/22 bg-[#140A11]/92 p-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.72)] backdrop-blur-xl sm:h-68 sm:w-[70%]"
+                className="absolute left-[2%] top-[12%] z-10 h-60 w-[76%] rounded-2xl border border-white/22 bg-[#140A11]/95 p-3.5 shadow-[0_20px_48px_rgba(0,0,0,0.68)] sm:h-68 sm:w-[70%]"
                 style={{ transform: 'translateZ(0px)' }}
               >
                 <div className="flex items-center justify-between border-b border-white/10 pb-2">
@@ -180,7 +181,7 @@ export function WebDevelopmentSection() {
               {/* Floating translucent </> badge at bottom-left of code window */}
               <div
                 aria-hidden="true"
-                className="animate-float-gentle absolute bottom-[6%] left-[0%] z-30 flex h-11 w-12 items-center justify-center rounded-2xl border border-white/35 bg-gradient-to-br from-[#F4A8C6]/35 via-white/15 to-[#F5D28A]/25 text-xs font-bold text-white shadow-[0_12px_30px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-lg sm:bottom-[8%] sm:left-[1%] sm:h-14 sm:w-16 sm:text-base"
+                className="animate-float-gentle absolute bottom-[6%] left-[0%] z-30 flex h-11 w-12 items-center justify-center rounded-2xl border border-white/35 bg-gradient-to-br from-[#F4A8C6]/40 via-[#2a1523]/90 to-[#F5D28A]/25 text-xs font-bold text-white shadow-[0_10px_24px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.45)] sm:bottom-[8%] sm:left-[1%] sm:h-14 sm:w-16 sm:text-base"
                 style={{ transform: 'translateZ(65px)' }}
               >
                 &lt;/&gt;
@@ -188,7 +189,7 @@ export function WebDevelopmentSection() {
 
               {/* Window 3 (Front Glass Showcase Browser using our existing cherry blossom assets!) */}
               <div
-                className="group relative z-20 ml-auto mt-10 w-[82%] overflow-hidden rounded-2xl border border-white/35 bg-[#190C13]/85 shadow-[0_28px_70px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 sm:mt-14 sm:w-[74%]"
+                className="group relative z-20 ml-auto mt-10 w-[82%] overflow-hidden rounded-2xl border border-white/35 bg-[#190C13]/94 shadow-[0_24px_56px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.35)] transition duration-300 hover:-translate-y-1 sm:mt-14 sm:w-[74%]"
                 style={{ transform: 'translateZ(48px)' }}
               >
                 {/* Browser chrome */}

@@ -279,20 +279,22 @@ export function GreekStatueOrbit({
     if (!stage || !canvas) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouchViewport = window.matchMedia('(max-width: 760px)').matches;
+    const lowPower = isTouchViewport || (navigator.hardwareConcurrency || 4) <= 4;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance',
+        antialias: !lowPower,
+        powerPreference: lowPower ? 'default' : 'high-performance',
       });
     } catch {
       return;
     }
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.35 : 1.75));
     renderer.sortObjects = true;
 
     const scene = new THREE.Scene();
@@ -300,7 +302,7 @@ export function GreekStatueOrbit({
     camera.position.set(0, 1.02, 7.45);
     camera.lookAt(0, -0.02, 0);
 
-    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const maxAniso = Math.min(lowPower ? 2 : 4, renderer.capabilities.getMaxAnisotropy());
 
     // Persistent decoded image cache so switching statues or previews is instantaneous
     const imgCache = new Map<string, HTMLImageElement>();
@@ -389,7 +391,7 @@ export function GreekStatueOrbit({
     ringMesh.renderOrder = 0;
     scene.add(ringMesh);
 
-    const cardGeo = createCurvedCardGeometry(1.0656, 1.4256, 0.98, 44); // -10% smaller, ~56 deg outward curve
+    const cardGeo = createCurvedCardGeometry(1.0656, 1.4256, 0.98, 28); // -10% smaller, ~56 deg outward curve
 
     type SortEntry = { mesh: THREE.Object3D; sortKey: number };
     type CardRuntime = {
@@ -501,6 +503,8 @@ export function GreekStatueOrbit({
     let pointerInside = false;
     const raycaster = new THREE.Raycaster();
     let hoveredCardIdx = -1;
+    let pointerDirty = false;
+    let lastRaycastSpin = -999;
 
     const onWindowMove = (e: PointerEvent) => {
       if (!isActive || e.pointerType === 'touch') return;
@@ -519,8 +523,10 @@ export function GreekStatueOrbit({
       if (pointerInside) {
         pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        pointerDirty = true;
       } else {
         hoveredCardIdx = -1;
+        pointerDirty = false;
         canvas.style.cursor = 'default';
       }
     };
@@ -554,7 +560,7 @@ export function GreekStatueOrbit({
     let raf = 0;
     let elapsed = 0;
     let lastTick = performance.now();
-    const ORBIT_SPEED = (Math.PI * 2) / 30;
+    const ORBIT_SPEED = (Math.PI * 2) / 42;
     const hoverTint = new THREE.Color(0xfff4d8);
     const restTint = new THREE.Color(0xffffff);
 
@@ -574,8 +580,12 @@ export function GreekStatueOrbit({
         .sub(camera.position)
         .lengthSq();
 
-      // Update raycast hover cleanly against stable unscaled card hitboxes
-      if (pointerInside) {
+      const spin = reducedMotion ? 0.35 : elapsed * ORBIT_SPEED;
+
+      // Only raycast when pointer moved or ring rotated noticeably
+      if (pointerInside && (pointerDirty || Math.abs(spin - lastRaycastSpin) >= 0.015)) {
+        pointerDirty = false;
+        lastRaycastSpin = spin;
         raycaster.setFromCamera(pointerNdc, camera);
         const hits = raycaster.intersectObjects(
           cards.map((c) => c.mesh),
@@ -585,8 +595,6 @@ export function GreekStatueOrbit({
         hoveredCardIdx = frontHit ? (frontHit.object.userData.cardIndex as number) : -1;
         canvas.style.cursor = hoveredCardIdx >= 0 ? 'pointer' : 'default';
       }
-
-      const spin = reducedMotion ? 0.35 : elapsed * ORBIT_SPEED;
 
       cards.forEach((c, i) => {
         const theta = c.baseAngle + spin;
@@ -770,13 +778,13 @@ export function GreekStatueOrbit({
         ref={stageRef}
         className="relative flex h-[340px] w-full items-center justify-center overflow-hidden sm:h-[440px] sm:overflow-visible lg:h-[540px]"
       >
-        {/* Soft rose-gold ambient halo behind the statue */}
+        {/* Soft rose-gold ambient halo behind the statue (pure radial-gradient, zero blur-3xl) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute h-64 w-64 rounded-full opacity-60 blur-3xl sm:h-[420px] sm:w-[420px]"
+          className="pointer-events-none absolute h-[380px] w-[380px] sm:h-[580px] sm:w-[580px]"
           style={{
             background:
-              'radial-gradient(circle, rgba(244, 168, 198, 0.40) 0%, rgba(229, 201, 149, 0.18) 52%, transparent 74%)',
+              'radial-gradient(circle, rgba(244, 168, 198, 0.32) 0%, rgba(229, 201, 149, 0.14) 38%, transparent 70%)',
           }}
         />
 

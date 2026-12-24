@@ -19,11 +19,9 @@ const CONNECT_LINKS = [
 
 const GOLDEN_GLASS_STYLE: React.CSSProperties = {
   background:
-    'linear-gradient(135deg, rgba(250, 224, 158, 0.16) 0%, rgba(168, 122, 46, 0.14) 55%, rgba(62, 42, 12, 0.58) 100%)',
+    'linear-gradient(135deg, rgba(64, 46, 18, 0.88) 0%, rgba(42, 29, 12, 0.92) 55%, rgba(26, 17, 7, 0.95) 100%)',
   boxShadow:
-    'inset 0 1px 0 rgba(255, 240, 198, 0.36), 0 8px 30px rgba(229, 185, 102, 0.22), 0 10px 28px rgba(0, 0, 0, 0.45)',
-  backdropFilter: 'blur(14px)',
-  WebkitBackdropFilter: 'blur(14px)',
+    'inset 0 1px 0 rgba(255, 240, 198, 0.36), 0 6px 20px rgba(229, 185, 102, 0.16), 0 8px 20px rgba(0, 0, 0, 0.38)',
 };
 
 const GOLDEN_SHEET_STYLE: React.CSSProperties = {
@@ -173,8 +171,7 @@ export function GoldenNavbar() {
   return (
     <div
       ref={headerRef}
-      className="pointer-events-none fixed inset-x-0 z-[60] flex flex-col items-center px-3 sm:px-[clamp(16px,3vw,48px)]"
-      style={{ top: 'max(14px, calc(env(safe-area-inset-top) + 10px))' }}
+      className="golden-navbar-wrap pointer-events-none fixed inset-x-0 z-[60] flex flex-col items-center px-3 sm:px-[clamp(16px,3vw,48px)]"
     >
       <div className="flex w-full max-w-[1760px] items-center justify-between gap-2.5 lg:px-[28px]">
         {/* Top-left collapsible Cherry Studios navbar */}
@@ -186,12 +183,12 @@ export function GoldenNavbar() {
         >
           <span
             aria-hidden="true"
-            className="nav-pill-glow pointer-events-none absolute -inset-x-5 -inset-y-2.5 rounded-full blur-md"
+            className="nav-pill-glow pointer-events-none absolute -inset-x-6 -inset-y-3 rounded-full"
             style={
               {
                 background:
-                  'radial-gradient(ellipse at center, rgba(245, 208, 128, 0.36) 0%, rgba(224, 178, 92, 0.14) 55%, transparent 78%)',
-                '--glow-delay': '520ms',
+                  'radial-gradient(ellipse at center, rgba(245, 208, 128, 0.34) 0%, rgba(224, 178, 92, 0.12) 45%, transparent 72%)',
+                '--glow-delay': '5650ms',
               } as React.CSSProperties
             }
           />
@@ -202,7 +199,7 @@ export function GoldenNavbar() {
             style={
               {
                 ...GOLDEN_GLASS_STYLE,
-                '--glass-delay': '1050ms',
+                '--glass-delay': '6350ms',
               } as React.CSSProperties
             }
           />
@@ -223,7 +220,7 @@ export function GoldenNavbar() {
               strokeWidth="1.2"
               pathLength={100}
               className="nav-pill-border"
-              style={{ '--border-delay': '520ms' } as React.CSSProperties}
+              style={{ '--border-delay': '5650ms' } as React.CSSProperties}
             />
           </svg>
 
@@ -235,7 +232,7 @@ export function GoldenNavbar() {
             className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 sm:px-3.5 sm:text-[13px] sm:tracking-[0.14em]"
             style={GOLDEN_TEXT_STYLE}
           >
-            <AnimatedPillText text="Cherry Studios" baseDelay={0} />
+            <AnimatedPillText text="Cherry Studios" baseDelay={4950} />
           </button>
 
           {/* Desktop horizontal expansion */}
@@ -287,12 +284,12 @@ export function GoldenNavbar() {
         >
           <span
             aria-hidden="true"
-            className="nav-pill-glow pointer-events-none absolute -inset-x-5 -inset-y-2.5 rounded-full blur-md"
+            className="nav-pill-glow pointer-events-none absolute -inset-x-6 -inset-y-3 rounded-full"
             style={
               {
                 background:
-                  'radial-gradient(ellipse at center, rgba(245, 208, 128, 0.36) 0%, rgba(224, 178, 92, 0.14) 55%, transparent 78%)',
-                '--glow-delay': '520ms',
+                  'radial-gradient(ellipse at center, rgba(245, 208, 128, 0.34) 0%, rgba(224, 178, 92, 0.12) 45%, transparent 72%)',
+                '--glow-delay': '6050ms',
               } as React.CSSProperties
             }
           />
@@ -303,7 +300,7 @@ export function GoldenNavbar() {
             style={
               {
                 ...GOLDEN_GLASS_STYLE,
-                '--glass-delay': '1050ms',
+                '--glass-delay': '6750ms',
               } as React.CSSProperties
             }
           />
@@ -324,7 +321,7 @@ export function GoldenNavbar() {
               strokeWidth="1.2"
               pathLength={100}
               className="nav-pill-border"
-              style={{ '--border-delay': '520ms' } as React.CSSProperties}
+              style={{ '--border-delay': '6050ms' } as React.CSSProperties}
             />
           </svg>
 
@@ -361,7 +358,7 @@ export function GoldenNavbar() {
             className="relative z-10 inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] transition duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 sm:px-3.5 sm:text-[13px] sm:tracking-[0.14em]"
             style={GOLDEN_TEXT_STYLE}
           >
-            <AnimatedPillText text="Connect" baseDelay={140} />
+            <AnimatedPillText text="Connect" baseDelay={5400} />
           </button>
         </div>
       </div>

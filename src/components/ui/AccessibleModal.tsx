@@ -187,7 +187,7 @@ export function AccessibleModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center overscroll-none bg-black/78 p-2.5 backdrop-blur-md sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center overscroll-none bg-black/82 p-2.5 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}

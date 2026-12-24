@@ -5,12 +5,12 @@ import { TREE_BLOSSOM_CLUSTERS, TREE_CLUSTER_ATLAS } from '@/data/tree-clusters'
 import { subscribeStageActive } from '@/lib/stage-active';
 
 const CANOPY_PETALS = [
-  { left: '34%', top: '34%', size: 13, dx: '-46px', dy: '135px', rot: '125deg', dur: '5.4s', delay: '2.4s' },
-  { left: '56%', top: '26%', size: 11, dx: '-32px', dy: '150px', rot: '-95deg', dur: '6.1s', delay: '3.2s' },
-  { left: '72%', top: '42%', size: 14, dx: '-54px', dy: '120px', rot: '140deg', dur: '5.8s', delay: '2.8s' },
-  { left: '44%', top: '48%', size: 12, dx: '-28px', dy: '145px', rot: '85deg', dur: '6.4s', delay: '4.1s' },
-  { left: '64%', top: '54%', size: 10, dx: '-42px', dy: '130px', rot: '-120deg', dur: '5.2s', delay: '3.7s' },
-  { left: '28%', top: '56%', size: 12, dx: '-36px', dy: '118px', rot: '105deg', dur: '5.9s', delay: '4.6s' },
+  { left: '34%', top: '34%', size: 13, dx: '-46px', dy: '135px', rot: '125deg', dur: '7.2s', delay: '4.6s' },
+  { left: '56%', top: '26%', size: 11, dx: '-32px', dy: '150px', rot: '-95deg', dur: '8.1s', delay: '5.5s' },
+  { left: '72%', top: '42%', size: 14, dx: '-54px', dy: '120px', rot: '140deg', dur: '7.6s', delay: '5.1s' },
+  { left: '44%', top: '48%', size: 12, dx: '-28px', dy: '145px', rot: '85deg', dur: '8.4s', delay: '6.2s' },
+  { left: '64%', top: '54%', size: 10, dx: '-42px', dy: '130px', rot: '-120deg', dur: '7.0s', delay: '5.9s' },
+  { left: '28%', top: '56%', size: 12, dx: '-36px', dy: '118px', rot: '105deg', dur: '7.8s', delay: '6.8s' },
 ];
 
 const GUST_PETALS = [
@@ -24,8 +24,10 @@ const GUST_PETALS = [
   { left: '24%', top: '48%', size: 12, dx: '-92px', dy: '92px', rot: '-110deg', dur: '1.55s', delay: '60ms' },
 ];
 
-const GROW_DURATION = 2700;
-const CLUSTER_BLOOM_DURATION = 780;
+// Act 3: wait for headline & subheading to land before slowly growing the tree
+const TREE_START_DELAY_MS = 1950;
+const GROW_DURATION = 3400;
+const CLUSTER_BLOOM_DURATION = 1050;
 
 export function HeroTreeModel() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -165,60 +167,64 @@ export function HeroTreeModel() {
       return () => cancelAnimationFrame(id);
     }
 
-    const startId = requestAnimationFrame(() => setGrowStarted(true));
-
+    let startId = 0;
+    let raf = 0;
     const maxClusterEnd =
       Math.max(...clusterTimings.map((c) => c.delayMs)) + CLUSTER_BLOOM_DURATION;
-    const CROSSFADE_START = maxClusterEnd - 220;
-    const CROSSFADE_DURATION = 420;
+    const CROSSFADE_START = maxClusterEnd - 280;
+    const CROSSFADE_DURATION = 650;
     const TOTAL_END = CROSSFADE_START + CROSSFADE_DURATION;
-
-    let raf = 0;
-    const t0 = performance.now();
     const easeOutQuad = (x: number) => 1 - (1 - x) * (1 - x);
 
-    const animateTimelapse = (now: number) => {
-      const elapsed = now - t0;
+    const delayTimer = window.setTimeout(() => {
+      startId = requestAnimationFrame(() => setGrowStarted(true));
+      const t0 = performance.now();
 
-      // Trunk & branches rise smoothly from bottom to top
-      const pTrunk = Math.min(1, Math.max(0, elapsed / GROW_DURATION));
-      const eTrunk = easeOutQuad(pTrunk);
-      const trunkTop = eTrunk * 114;
-      const trunkSolid = trunkTop - 18;
-      const trunkGrad = `linear-gradient(to top, rgba(0,0,0,1) ${trunkSolid.toFixed(1)}%, rgba(0,0,0,0) ${trunkTop.toFixed(1)}%)`;
+      const animateTimelapse = (now: number) => {
+        const elapsed = now - t0;
 
-      trunkEl.style.opacity = Math.min(1, pTrunk * 2.5).toFixed(3);
-      trunkEl.style.webkitMaskImage = pTrunk >= 1 ? 'none' : trunkGrad;
-      trunkEl.style.maskImage = pTrunk >= 1 ? 'none' : trunkGrad;
+        // Trunk & branches rise slowly and organically from bottom to top
+        const pTrunk = Math.min(1, Math.max(0, elapsed / GROW_DURATION));
+        const eTrunk = easeOutQuad(pTrunk);
+        const trunkTop = eTrunk * 114;
+        const trunkSolid = trunkTop - 18;
+        const trunkGrad = `linear-gradient(to top, rgba(0,0,0,1) ${trunkSolid.toFixed(1)}%, rgba(0,0,0,0) ${trunkTop.toFixed(1)}%)`;
 
-      // Keep trunk and budding clusters locked together during rooted upward growth
-      const scaleY = 0.92 + 0.08 * eTrunk;
-      const scaleX = 0.96 + 0.04 * eTrunk;
-      stageEl.style.transform = `translateZ(20px) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+        trunkEl.style.opacity = Math.min(1, pTrunk * 2.2).toFixed(3);
+        trunkEl.style.webkitMaskImage = pTrunk >= 1 ? 'none' : trunkGrad;
+        trunkEl.style.maskImage = pTrunk >= 1 ? 'none' : trunkGrad;
 
-      // Smoothly crossfade unified full tree once all 64 clusters have bloomed
-      if (elapsed >= CROSSFADE_START) {
-        const pFade = Math.min(1, (elapsed - CROSSFADE_START) / CROSSFADE_DURATION);
-        finalEl.style.opacity = pFade.toFixed(3);
-        if (clustersEl) {
-          clustersEl.style.opacity = (1 - pFade).toFixed(3);
+        // Keep trunk and budding clusters locked together during rooted upward growth
+        const scaleY = 0.9 + 0.1 * eTrunk;
+        const scaleX = 0.95 + 0.05 * eTrunk;
+        stageEl.style.transform = `translateZ(20px) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+
+        // Smoothly crossfade unified full tree once all 64 clusters have bloomed
+        if (elapsed >= CROSSFADE_START) {
+          const pFade = Math.min(1, (elapsed - CROSSFADE_START) / CROSSFADE_DURATION);
+          finalEl.style.opacity = pFade.toFixed(3);
+          if (clustersEl) {
+            clustersEl.style.opacity = (1 - pFade).toFixed(3);
+          }
         }
-      }
 
-      if (elapsed < TOTAL_END) {
-        raf = requestAnimationFrame(animateTimelapse);
-      } else {
-        stageEl.style.transform = 'translateZ(20px)';
-        trunkEl.style.opacity = '1';
-        trunkEl.style.webkitMaskImage = 'none';
-        trunkEl.style.maskImage = 'none';
-        finalEl.style.opacity = '1';
-        setSettled(true);
-      }
-    };
+        if (elapsed < TOTAL_END) {
+          raf = requestAnimationFrame(animateTimelapse);
+        } else {
+          stageEl.style.transform = 'translateZ(20px)';
+          trunkEl.style.opacity = '1';
+          trunkEl.style.webkitMaskImage = 'none';
+          trunkEl.style.maskImage = 'none';
+          finalEl.style.opacity = '1';
+          setSettled(true);
+        }
+      };
 
-    raf = requestAnimationFrame(animateTimelapse);
+      raf = requestAnimationFrame(animateTimelapse);
+    }, TREE_START_DELAY_MS);
+
     return () => {
+      clearTimeout(delayTimer);
       cancelAnimationFrame(startId);
       cancelAnimationFrame(raf);
     };
@@ -317,14 +323,24 @@ export function HeroTreeModel() {
             transformOrigin: '50% 100%',
           }}
         >
-          {/* Soft warm ambient glow behind tree */}
+          {/* Soft warm ambient glow behind tree (closest-side ensures zero edge clipping) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-[12%] bottom-[8%] top-[10%] rounded-full opacity-55 blur-3xl"
+            className="pointer-events-none absolute inset-0 opacity-65"
             style={{
               background:
-                'radial-gradient(circle, rgba(240, 162, 189, 0.35) 0%, rgba(229, 201, 149, 0.16) 55%, transparent 78%)',
+                'radial-gradient(closest-side, rgba(240, 162, 189, 0.30) 0%, rgba(229, 201, 149, 0.12) 48%, transparent 100%)',
               transform: 'translateZ(-40px)',
+            }}
+          />
+          {/* Static grounded shadow ellipse under canopy (replaces costly per-frame 38px drop-shadow) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[4%] h-[22%] w-[78%] opacity-75"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(16, 6, 13, 0.56) 0%, rgba(16, 6, 13, 0.22) 48%, transparent 74%)',
+              transform: 'translateZ(-20px)',
             }}
           />
 
@@ -369,7 +385,7 @@ export function HeroTreeModel() {
                 fetchPriority="high"
                 onLoad={() => setTrunkStatus('loaded')}
                 onError={() => setTrunkStatus('error')}
-                className={`h-full w-full select-none object-contain drop-shadow-[0_24px_38px_rgba(20,8,16,0.55)] ${
+                className={`h-full w-full select-none object-contain ${
                   trunkStatus === 'error' ? 'hidden' : ''
                 }`}
               />
@@ -434,7 +450,7 @@ export function HeroTreeModel() {
                 fetchPriority="high"
                 onLoad={() => setTreeStatus('loaded')}
                 onError={() => setTreeStatus('error')}
-                className={`h-full w-full select-none object-contain drop-shadow-[0_24px_38px_rgba(20,8,16,0.55)] ${
+                className={`h-full w-full select-none object-contain ${
                   treeStatus === 'error' ? 'hidden' : ''
                 }`}
               />

@@ -7,22 +7,30 @@ export function OuterAtmosphere() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
-        {/* Merged translucent plum/rose/gold atmospheric blooms outside the cards */}
+        {/* Pure radial-gradient atmospheric blooms (zero GPU blur-filter passes) */}
         <div
-          className="absolute -left-32 -top-24 h-[520px] w-[520px] rounded-full blur-[110px]"
-          style={{ background: 'rgba(217, 111, 152, 0.14)' }}
+          className="absolute -left-56 -top-48 h-[920px] w-[920px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(217, 111, 152, 0.14) 0%, rgba(217, 111, 152, 0.05) 38%, transparent 70%)',
+          }}
         />
         <div
-          className="absolute -right-28 top-1/4 h-[560px] w-[560px] rounded-full blur-[120px]"
-          style={{ background: 'rgba(184, 95, 128, 0.11)' }}
+          className="absolute -right-56 top-[12%] h-[980px] w-[980px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(184, 95, 128, 0.11) 0%, rgba(184, 95, 128, 0.04) 40%, transparent 70%)',
+          }}
         />
         <div
-          className="absolute -left-24 bottom-1/4 h-[480px] w-[480px] rounded-full blur-[110px]"
-          style={{ background: 'rgba(169, 185, 154, 0.08)' }}
+          className="absolute -left-48 bottom-[10%] h-[880px] w-[880px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(169, 185, 154, 0.08) 0%, rgba(169, 185, 154, 0.025) 42%, transparent 70%)',
+          }}
         />
         <div
-          className="absolute -right-24 -bottom-24 h-[580px] w-[580px] rounded-full blur-[120px]"
-          style={{ background: 'rgba(240, 162, 189, 0.16)' }}
+          className="absolute -right-52 -bottom-52 h-[1020px] w-[1020px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(240, 162, 189, 0.15) 0%, rgba(240, 162, 189, 0.05) 40%, transparent 70%)',
+          }}
         />
       </div>
 

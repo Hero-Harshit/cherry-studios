@@ -157,10 +157,10 @@ export function ThreeDAnimationSection() {
                 <div className="relative my-1.5 flex h-28 w-full items-center justify-center sm:my-2 sm:h-40">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-2 rounded-full opacity-55 blur-xl transition-opacity group-hover:opacity-85"
+                    className="pointer-events-none absolute inset-0 opacity-65 transition-opacity group-hover:opacity-95"
                     style={{
                       background:
-                        'radial-gradient(circle, rgba(244, 168, 198, 0.34) 0%, transparent 72%)',
+                        'radial-gradient(circle, rgba(244, 168, 198, 0.28) 0%, transparent 68%)',
                     }}
                   />
                   <img

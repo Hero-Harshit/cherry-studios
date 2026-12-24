@@ -66,15 +66,13 @@ export function BlurText({
       {segments.map((segment, index) => (
         <span
           key={index}
-          className="inline-block transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="inline-block transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
           style={{
             transitionDelay: inView ? `${delay + index * stepDelay}ms` : '0ms',
             opacity: inView ? 1 : 0,
-            filter: inView ? 'blur(0px)' : 'blur(14px)',
             transform: inView
               ? 'translate3d(0, 0, 0) scale(1)'
-              : 'translate3d(0, 22px, 0) scale(0.96)',
-            letterSpacing: inView ? undefined : '0.05em',
+              : 'translate3d(0, 18px, 0) scale(0.96)',
             marginRight: animateBy === 'words' && index < segments.length - 1 ? '0.28em' : undefined,
           }}
         >

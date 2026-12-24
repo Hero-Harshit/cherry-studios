@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { SectionStage } from '@/components/layout/SectionStage';
 import { HeroHeadline } from './HeroHeadline';
@@ -14,27 +14,66 @@ const HeroTreeModel = dynamic(
 
 export function HeroSection() {
   const cardRef = useRef<HTMLElement>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+  const pendingPointerRef = useRef<{ x: number; y: number } | null>(null);
+  const moveRafRef = useRef<number>(0);
+
+  useEffect(() => {
+    const clearRect = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener('resize', clearRect, { passive: true });
+    window.addEventListener('scroll', clearRect, { passive: true });
+    return () => {
+      window.removeEventListener('resize', clearRect);
+      window.removeEventListener('scroll', clearRect);
+      if (moveRafRef.current) cancelAnimationFrame(moveRafRef.current);
+    };
+  }, []);
+
+  const handlePointerEnter = () => {
+    if (cardRef.current) {
+      rectRef.current = cardRef.current.getBoundingClientRect();
+    }
+  };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const card = cardRef.current;
     if (!card || e.pointerType === 'touch') return;
-    const rect = card.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    const px = ((e.clientX - rect.left) / rect.width) * 100;
-    const py = ((e.clientY - rect.top) / rect.height) * 100;
+    pendingPointerRef.current = { x: e.clientX, y: e.clientY };
+    if (moveRafRef.current) return;
 
-    // Subtle, barely noticeable 3D depth shift + velvet cursor spotlight
-    card.style.setProperty('--hero-mx', `${(-nx * 14).toFixed(2)}px`);
-    card.style.setProperty('--hero-my', `${(-ny * 10).toFixed(2)}px`);
-    card.style.setProperty('--hero-rx', `${(ny * 1.4).toFixed(2)}deg`);
-    card.style.setProperty('--hero-ry', `${(-nx * 1.8).toFixed(2)}deg`);
-    card.style.setProperty('--hero-spot-x', `${px.toFixed(2)}%`);
-    card.style.setProperty('--hero-spot-y', `${py.toFixed(2)}%`);
-    card.style.setProperty('--hero-spot-opacity', '1');
+    moveRafRef.current = requestAnimationFrame(() => {
+      moveRafRef.current = 0;
+      const pt = pendingPointerRef.current;
+      const el = cardRef.current;
+      if (!pt || !el) return;
+      const rect = rectRef.current ?? el.getBoundingClientRect();
+      rectRef.current = rect;
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const nx = (pt.x - rect.left) / rect.width - 0.5;
+      const ny = (pt.y - rect.top) / rect.height - 0.5;
+      const px = ((pt.x - rect.left) / rect.width) * 100;
+      const py = ((pt.y - rect.top) / rect.height) * 100;
+
+      // Subtle 3D depth shift + velvet cursor spotlight, batched once per frame
+      el.style.setProperty('--hero-mx', `${(-nx * 14).toFixed(2)}px`);
+      el.style.setProperty('--hero-my', `${(-ny * 10).toFixed(2)}px`);
+      el.style.setProperty('--hero-rx', `${(ny * 1.4).toFixed(2)}deg`);
+      el.style.setProperty('--hero-ry', `${(-nx * 1.8).toFixed(2)}deg`);
+      el.style.setProperty('--hero-spot-x', `${px.toFixed(2)}%`);
+      el.style.setProperty('--hero-spot-y', `${py.toFixed(2)}%`);
+      el.style.setProperty('--hero-spot-opacity', '1');
+    });
   };
 
   const handlePointerLeave = () => {
+    pendingPointerRef.current = null;
+    if (moveRafRef.current) {
+      cancelAnimationFrame(moveRafRef.current);
+      moveRafRef.current = 0;
+    }
     const card = cardRef.current;
     if (!card) return;
     card.style.setProperty('--hero-mx', '0px');
@@ -49,6 +88,7 @@ export function HeroSection() {
       <div className="flex flex-col items-center">
         <article
           ref={cardRef}
+          onPointerEnter={handlePointerEnter}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
           className="hero-card section-card"
@@ -77,50 +117,19 @@ export function HeroSection() {
               }}
             />
             <svg viewBox="0 0 500 500" className="h-full w-full overflow-visible">
-              <defs>
-                <filter id="haloGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="4.5" result="blur1" />
-                  <feMerge>
-                    <feMergeNode in="blur1" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-
-              {/* 3 staggered rings on a 9.6s cycle so 2 subtle halos are always present outside the tree */}
-              <circle
-                cx="250"
-                cy="250"
-                r="224"
-                fill="none"
-                stroke="rgba(255, 227, 168, 0.48)"
-                strokeWidth="1.6"
-                filter="url(#haloGlow)"
-                className="halo-pulse-ring"
-                style={{ animationDelay: '0s' }}
-              />
-              <circle
-                cx="250"
-                cy="250"
-                r="224"
-                fill="none"
-                stroke="rgba(255, 183, 213, 0.44)"
-                strokeWidth="1.4"
-                filter="url(#haloGlow)"
-                className="halo-pulse-ring"
-                style={{ animationDelay: '-3.2s' }}
-              />
-              <circle
-                cx="250"
-                cy="250"
-                r="224"
-                fill="none"
-                stroke="rgba(255, 227, 168, 0.45)"
-                strokeWidth="1.5"
-                filter="url(#haloGlow)"
-                className="halo-pulse-ring"
-                style={{ animationDelay: '-6.4s' }}
-              />
+              {/* 3 staggered dual-stroke rings on a 13.5s cycle so 2 subtle halos always stay present */}
+              <g className="halo-pulse-ring" style={{ animationDelay: '0s' }}>
+                <circle cx="250" cy="250" r="224" fill="none" stroke="rgba(255, 227, 168, 0.14)" strokeWidth="8" />
+                <circle cx="250" cy="250" r="224" fill="none" stroke="rgba(255, 227, 168, 0.48)" strokeWidth="1.5" />
+              </g>
+              <g className="halo-pulse-ring" style={{ animationDelay: '-4.5s' }}>
+                <circle cx="250" cy="250" r="224" fill="none" stroke="rgba(255, 183, 213, 0.13)" strokeWidth="8" />
+                <circle cx="250" cy="250" r="224" fill="none" stroke="rgba(255, 183, 213, 0.44)" strokeWidth="1.4" />
+              </g>
+              <g className="halo-pulse-ring" style={{ animationDelay: '-9s' }}>
+                <circle cx="250" cy="250" r="224" fill="none" stroke="rgba(255, 227, 168, 0.13)" strokeWidth="8" />
+                <circle cx="250" cy="250" r="224" fill="none" stroke="rgba(255, 227, 168, 0.45)" strokeWidth="1.45" />
+              </g>
             </svg>
           </div>
         </div>
@@ -128,13 +137,13 @@ export function HeroSection() {
         {/* Layer 2b: Subtle mobile champagne-rose halo behind bottom sakura tree */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] flex h-[48%] items-end justify-center overflow-hidden lg:hidden"
+          className="pointer-events-none absolute inset-0 z-[1] flex items-end justify-center lg:hidden"
         >
           <div
-            className="mb-2 h-72 w-72 rounded-full opacity-75 blur-2xl sm:h-80 sm:w-80"
+            className="mb-0 h-[440px] w-[440px] sm:h-[500px] sm:w-[500px]"
             style={{
               background:
-                'radial-gradient(circle, rgba(244, 168, 198, 0.36) 0%, rgba(229, 201, 149, 0.16) 48%, transparent 74%)',
+                'radial-gradient(closest-side, rgba(244, 168, 198, 0.34) 0%, rgba(229, 201, 149, 0.14) 42%, transparent 100%)',
             }}
           />
         </div>
@@ -151,26 +160,26 @@ export function HeroSection() {
 
               <p
                 className="reveal-item mt-3.5 text-xs font-medium tracking-[0.08em] sm:mt-5 sm:text-base"
-                style={{ color: 'rgba(255, 241, 241, 0.80)', '--reveal-delay': '1280ms' } as React.CSSProperties}
+                style={{ color: 'rgba(255, 241, 241, 0.80)', '--reveal-delay': '1450ms' } as React.CSSProperties}
               >
                 Design • Animate • Edit • Develop
               </p>
 
-              {/* Service pills */}
+              {/* Service pills emerge gently as the cherry tree fills in */}
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:mt-7 sm:gap-2.5 lg:justify-start">
                 <SilverPill
                   label="3D & MOTION"
-                  startDelay={1480}
+                  startDelay={3650}
                   onClick={() => scrollToSection('#section-3d')}
                 />
                 <SilverPill
                   label="VIDEO"
-                  startDelay={1740}
+                  startDelay={4100}
                   onClick={() => scrollToSection('#section-video')}
                 />
                 <SilverPill
                   label="WEB"
-                  startDelay={1940}
+                  startDelay={4550}
                   onClick={() => scrollToSection('#section-web')}
                 />
               </div>
@@ -182,10 +191,10 @@ export function HeroSection() {
         </div>
       </article>
 
-      {/* Bottom-center CTA below the hero card */}
+      {/* Bottom-center CTA appears last alongside the golden navbar */}
       <div
         className="reveal-item relative z-10 mt-2.5 flex justify-center"
-        style={{ '--reveal-delay': '1780ms' } as React.CSSProperties}
+        style={{ '--reveal-delay': '5450ms' } as React.CSSProperties}
       >
         <button
           type="button"

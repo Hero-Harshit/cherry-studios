@@ -74,6 +74,17 @@ body {
   overflow-x: clip;
 }
 
+/* Vertical centering of floating navbar pills between viewport top and hero card top */
+.golden-navbar-wrap {
+  top: calc(env(safe-area-inset-top) + clamp(16px, calc(17px + max(0px, (100svh - min(80svh, 660px) - 118px) / 4)), 64px));
+}
+
+@media (min-width: 761px) {
+  .golden-navbar-wrap {
+    top: clamp(14px, calc((100svh - min(78vh, 820px) + 12px) / 4 - 20px), 56px);
+  }
+}
+
 /* Studio page container */
 .studio-page {
   position: relative;
@@ -81,10 +92,6 @@ body {
 }
 
 @media (min-width: 761px) {
-  html {
-    scroll-snap-type: y proximity;
-  }
-
   .studio-page {
     min-height: 100svh;
   }
@@ -109,7 +116,7 @@ body {
     padding-top: 64px;
     padding-bottom: 40px;
     padding-inline: clamp(16px, 3vw, 48px);
-    scroll-snap-align: center;
+    contain: layout style;
   }
 
   .section-stage--hero {
@@ -211,10 +218,7 @@ body {
     flex-direction: column;
   }
 
-  .glass-card {
-    backdrop-filter: blur(8px) saturate(110%);
-    -webkit-backdrop-filter: blur(8px) saturate(110%);
-  }
+  /* Smooth opaque-plum card surface (no full-viewport backdrop-filter readback pass on mobile) */
 
   .hero-letter-word {
     --letter-h: clamp(1.9rem, 9.2vw, 2.85rem);
@@ -235,14 +239,13 @@ body {
   }
 }
 
-/* Soft Editorial Glass Card */
+/* Soft Editorial Glass Card (contained so animating inside one card never invalidates siblings) */
 .glass-card {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  contain: layout paint style;
   border: 1px solid rgba(248, 218, 146, 0.36);
-  backdrop-filter: blur(12px) saturate(115%);
-  -webkit-backdrop-filter: blur(12px) saturate(115%);
   transform: translateZ(0);
 }
 
@@ -277,60 +280,58 @@ body {
     inset 0 1px 0 rgba(255, 240, 198, 0.20);
 }
 
-/* StringSpotlight surface glow */
+/* Static subtle surface sheen (replaces per-scroll StringSpotlight CSS variable mutations) */
 .spotlight-card::after {
   content: "";
   position: absolute;
-  width: 420px;
-  height: 420px;
+  width: 480px;
+  height: 480px;
   left: 50%;
-  top: 50%;
+  top: 0%;
   border-radius: 50%;
   pointer-events: none;
   z-index: 2;
   background: radial-gradient(circle,
-      var(--spotlight-color, rgba(242, 183, 202, 0.12)),
+      var(--spotlight-color, rgba(242, 183, 202, 0.10)),
       transparent 70%);
-  transform:
-    translate(-50%, -50%) rotate(calc((var(--spotlight-angle, 0) + 90) * 1deg)) translateY(calc(var(--spotlight-distance, 0) * -1px));
-  opacity: 0.6;
+  transform: translate3d(-50%, -45%, 0);
+  opacity: 0.45;
 }
 
-/* StringMagnetic button */
+/* Primary button transition */
 .magnetic-button {
-  transform: translate3d(calc(var(--magnetic-x, 0) * 1px),
-      calc(var(--magnetic-y, 0) * 1px),
-      0);
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Vertical Side Marquee Rails */
+/* Vertical Side Marquee Rails (3D transform stays strictly on compositor thread) */
 @keyframes marquee-vertical-up {
   0% {
-    transform: translateY(0%);
+    transform: translate3d(0, 0%, 0);
   }
 
   100% {
-    transform: translateY(-50%);
+    transform: translate3d(0, -50%, 0);
   }
 }
 
 @keyframes marquee-vertical-down {
   0% {
-    transform: translateY(-50%);
+    transform: translate3d(0, -50%, 0);
   }
 
   100% {
-    transform: translateY(0%);
+    transform: translate3d(0, 0%, 0);
   }
 }
 
 .side-rail-track-up {
   animation: marquee-vertical-up 24s linear infinite;
+  will-change: transform;
 }
 
 .side-rail-track-down {
   animation: marquee-vertical-down 24s linear infinite;
+  will-change: transform;
 }
 
 @keyframes heroAmbientDrift {
@@ -369,12 +370,16 @@ body {
 
 .animate-hero-ambient {
   animation:
-    heroImageSoftIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both,
-    heroAmbientDrift 14s ease-in-out 1.2s infinite;
+    heroImageSoftIn 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both,
+    heroAmbientDrift 20s ease-in-out 1.6s infinite;
 }
 
 .animate-rail-in {
-  animation: railFadeIn 0.9s ease-out 0.6s both;
+  opacity: 0;
+}
+
+html[data-intro-done="true"] .animate-rail-in {
+  animation: railFadeIn 1.5s ease-out 5.2s both;
 }
 
 @keyframes haloBreathe {
@@ -418,7 +423,7 @@ body {
 }
 
 .animate-halo-breathe {
-  animation: haloBreathe 8s ease-in-out infinite;
+  animation: haloBreathe 11s ease-in-out infinite;
 }
 
 @keyframes haloStageIn {
@@ -460,61 +465,40 @@ body {
 }
 
 html[data-intro-done="true"] .halo-stage-reveal {
-  animation: haloStageIn 2000ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+  animation: haloStageIn 2400ms cubic-bezier(0.16, 1, 0.3, 1) 1850ms both;
 }
 
 .halo-pulse-ring {
-  animation: haloPulseOut 9.6s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+  animation: haloPulseOut 13.5s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
   transform-origin: center center;
   will-change: transform, opacity;
 }
 
 .animate-float-gentle {
-  animation: floatGentle 4.8s ease-in-out infinite;
+  animation: floatGentle 6.6s ease-in-out infinite;
 }
 
 .animate-playhead-sweep {
-  animation: playheadSweep 12s ease-in-out infinite;
+  animation: playheadSweep 16s ease-in-out infinite;
 }
 
-/* Dynamic component reveal synced with IntroCurtain [data-intro-done="true"] */
+/* Dynamic component reveal synced with IntroCurtain [data-intro-done="true"] (GPU transform+opacity only) */
 .reveal-item {
   opacity: 0;
-  transform: translate3d(0, 28px, 0) scale(0.98);
-  filter: blur(8px);
+  transform: translate3d(0, 22px, 0) scale(0.985);
   transition:
-    opacity 1250ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1250ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 1250ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 1350ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1350ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: 0ms;
 }
 
 html[data-intro-done="true"] .section-stage[data-active="true"] .reveal-item {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0px);
   transition-delay: var(--reveal-delay, 120ms);
 }
 
-@media (max-width: 760px) {
-  .reveal-item {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-
-  /* Keep silver pills crisp and immediately readable on mobile */
-  .studio-badge-letter,
-  .studio-badge-glass,
-  .studio-badge-glow,
-  .studio-badge-border {
-    animation: none !important;
-    opacity: 1 !important;
-    stroke-dashoffset: 0 !important;
-    transform: none !important;
-    filter: none !important;
-  }
-}
+/* GPU-only transform+opacity lets mobile devices play the exact same cinematic sequence smoothly */
 
 /* Keep reduced-motion overrides consolidated in one block at the end of this file */
 
@@ -668,7 +652,7 @@ html[data-intro-done="true"] .section-stage[data-active="true"] .reveal-item {
 }
 
 .branch-letter-float {
-  animation: branchSway 5.5s ease-in-out infinite;
+  animation: branchSway 7.5s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -680,31 +664,29 @@ html[data-intro-done="true"] .section-stage[data-active="true"] .reveal-item {
 
 html[data-intro-done="true"] .sakura-flower-live {
   animation:
-    blossomAccentIn 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 980ms) both,
-    flowerSway 4.8s ease-in-out var(--sway-delay, 0s) infinite;
+    blossomAccentIn 950ms cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 1520ms) both,
+    flowerSway 6.8s ease-in-out var(--sway-delay, 0s) infinite;
 }
 
 html[data-intro-done="true"] .sakura-sparkle-live {
   animation:
-    blossomAccentIn 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 1080ms) both,
-    sparkleTwinkle 3.2s ease-in-out var(--twinkle-delay, 0s) infinite;
+    blossomAccentIn 850ms cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 1740ms) both,
+    sparkleTwinkle 4.6s ease-in-out var(--twinkle-delay, 0s) infinite;
 }
 
 html[data-intro-done="true"] .petal-drift-live {
-  animation: petalBloomDrift 5.2s ease-in-out var(--drift-delay, 1.4s) infinite;
+  animation: petalBloomDrift 7.4s ease-in-out var(--drift-delay, 2.8s) infinite;
 }
 
 @keyframes studioLetterIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.92);
-    filter: blur(5px);
+    transform: translate3d(0, 8px, 0) scale(0.94);
   }
 
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0px);
   }
 }
 
@@ -765,22 +747,22 @@ html[data-intro-done="true"] .petal-drift-live {
 }
 
 html[data-intro-done="true"] .section-stage[data-active="true"] .studio-badge-letter {
-  animation: studioLetterIn 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--letter-delay, 0ms) both;
+  animation: studioLetterIn 580ms cubic-bezier(0.16, 1, 0.3, 1) var(--letter-delay, 0ms) both;
 }
 
 html[data-intro-done="true"] .section-stage[data-active="true"] .studio-badge-border {
-  animation: studioBorderDraw 1150ms cubic-bezier(0.35, 0, 0.25, 1) var(--border-delay, 620ms) both;
+  animation: studioBorderDraw 1450ms cubic-bezier(0.32, 0, 0.2, 1) var(--border-delay, 620ms) both;
 }
 
 html[data-intro-done="true"] .section-stage[data-active="true"] .studio-badge-glass {
-  animation: studioGlassFill 750ms ease-out var(--glass-delay, 1350ms) both;
+  animation: studioGlassFill 950ms ease-out var(--glass-delay, 1350ms) both;
 }
 
 html[data-intro-done="true"] .section-stage[data-active="true"] .studio-badge-glow {
-  animation: studioGoldGlow 1500ms ease-out var(--glow-delay, 1200ms) both;
+  animation: studioGoldGlow 1800ms ease-out var(--glow-delay, 1200ms) both;
 }
 
-/* Navbar pills (Cherry Studios & Connect) reveal once full-screen pixel curtain finishes */
+/* Navbar pills (Cherry Studios & Connect) reveal last, after headline & tree emerge */
 .nav-pill-letter,
 .nav-pill-glass,
 .nav-pill-glow {
@@ -794,19 +776,19 @@ html[data-intro-done="true"] .section-stage[data-active="true"] .studio-badge-gl
 }
 
 html[data-intro-done="true"] .nav-pill-letter {
-  animation: studioLetterIn 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--letter-delay, 0ms) both;
+  animation: studioLetterIn 580ms cubic-bezier(0.16, 1, 0.3, 1) var(--letter-delay, 4950ms) both;
 }
 
 html[data-intro-done="true"] .nav-pill-border {
-  animation: studioBorderDraw 1150ms cubic-bezier(0.35, 0, 0.25, 1) var(--border-delay, 520ms) both;
+  animation: studioBorderDraw 1500ms cubic-bezier(0.32, 0, 0.2, 1) var(--border-delay, 5650ms) both;
 }
 
 html[data-intro-done="true"] .nav-pill-glow {
-  animation: studioGoldGlow 1150ms ease-out var(--glow-delay, 520ms) both;
+  animation: studioGoldGlow 1700ms ease-out var(--glow-delay, 5650ms) both;
 }
 
 html[data-intro-done="true"] .nav-pill-glass {
-  animation: studioGlassFill 750ms ease-out var(--glass-delay, 1050ms) both;
+  animation: studioGlassFill 950ms ease-out var(--glass-delay, 6350ms) both;
 }
 
 @keyframes clusterBudBloom {
@@ -833,7 +815,7 @@ html[data-intro-done="true"] .nav-pill-glass {
 }
 
 .tree-cluster-bud--active {
-  animation: clusterBudBloom 780ms cubic-bezier(0.22, 1, 0.36, 1) var(--bud-delay, 0ms) both;
+  animation: clusterBudBloom 1050ms cubic-bezier(0.16, 1, 0.3, 1) var(--bud-delay, 0ms) both;
 }
 
 @keyframes canopyPetalFall {
@@ -941,12 +923,14 @@ html[data-intro-done="true"] .canopy-petal-fall {
   }
 }
 
-/* Subtle static tiled monochrome cinema grain (no mix-blend-mode so compositing stays lightweight) */
+/* Subtle static tiled monochrome cinema grain on its own isolated GPU layer */
 .film-grain-overlay {
   position: fixed;
   inset: 0;
   z-index: 56;
   pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
   opacity: 0.032;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
@@ -959,10 +943,16 @@ html[data-modal-open="true"] .side-rail-track-down {
   animation-play-state: paused !important;
 }
 
-/* Pause all CSS keyframe animations and release GPU will-change layers on inactive pages */
-.section-stage[data-active="false"] *,
-.section-stage[data-active="false"] *::before,
-.section-stage[data-active="false"] *::after {
+/* Pause only continuous decorative animations on inactive pages (avoids universal * layer rebuilds on scroll) */
+.section-stage[data-active="false"] .halo-pulse-ring,
+.section-stage[data-active="false"] .animate-halo-breathe,
+.section-stage[data-active="false"] .animate-hero-ambient,
+.section-stage[data-active="false"] .animate-float-gentle,
+.section-stage[data-active="false"] .animate-playhead-sweep,
+.section-stage[data-active="false"] .branch-letter-float,
+.section-stage[data-active="false"] .sakura-flower-live,
+.section-stage[data-active="false"] .sakura-sparkle-live,
+.section-stage[data-active="false"] .petal-drift-live,
+.section-stage[data-active="false"] .canopy-petal-fall {
   animation-play-state: paused !important;
-  will-change: auto !important;
 }
