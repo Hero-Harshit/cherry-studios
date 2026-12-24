@@ -4,18 +4,11 @@ import React, { useState } from 'react';
 import { SectionStage } from '@/components/layout/SectionStage';
 import { GlassSectionCard } from '@/components/layout/GlassSectionCard';
 import { FOUNDERS } from '@/data/founders';
-import { Mail } from 'lucide-react';
 
 export function FoundersSection() {
-  const [selectedIndex, setSelectedIndex] = useState(1);
-  const [copiedNotice, setCopiedNotice] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(2);
 
   const activeFounder = FOUNDERS[selectedIndex];
-
-  const handleMailClick = () => {
-    setCopiedNotice(true);
-    setTimeout(() => setCopiedNotice(false), 1800);
-  };
 
   return (
     <SectionStage id="section-founders" stringId="stage-founders" variant="founders">
@@ -68,9 +61,9 @@ export function FoundersSection() {
 
           {/* Center Row: 3 Pixel-Art Portrait Cards + Luminous Pink Profile Card */}
           <div className="my-6 flex w-full max-w-5xl flex-col items-center justify-center gap-6 lg:flex-row lg:gap-8">
-            {/* 3 Tucked Portrait Cards (fitted cleanly even on 360px phones) */}
+            {/* 4 Tucked Portrait Cards (fitted cleanly even on 360px phones) */}
             <div
-              className="reveal-item flex items-center justify-center -space-x-1.5 sm:-space-x-1"
+              className="reveal-item flex items-center justify-center -space-x-2 sm:-space-x-1.5"
               style={{ '--reveal-delay': '200ms' } as React.CSSProperties}
             >
               {FOUNDERS.map((founder, idx) => {
@@ -83,10 +76,10 @@ export function FoundersSection() {
                     onMouseEnter={() => setSelectedIndex(idx)}
                     aria-label={`Show ${founder.name}`}
                     aria-pressed={isActive}
-                    className={`group relative overflow-hidden rounded-[20px] border transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#F7B7CE] sm:rounded-[22px] ${
+                    className={`group relative overflow-hidden rounded-[18px] border transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#F7B7CE] sm:rounded-[22px] ${
                       isActive
-                        ? 'z-20 h-40 w-[108px] scale-105 border-[#FFD2E3] shadow-[0_0_28px_rgba(244,152,188,0.62),inset_0_1px_0_rgba(255,255,255,0.85)] sm:h-56 sm:w-44'
-                        : 'z-10 h-32 w-[84px] border-white/15 opacity-75 hover:border-[#F7B7CE]/50 hover:opacity-95 sm:h-48 sm:w-36'
+                        ? 'z-20 h-36 w-[96px] scale-105 border-[#FFD2E3] shadow-[0_0_28px_rgba(244,152,188,0.62),inset_0_1px_0_rgba(255,255,255,0.85)] sm:h-52 sm:w-40'
+                        : 'z-10 h-28 w-[70px] border-white/15 opacity-75 hover:border-[#F7B7CE]/50 hover:opacity-95 sm:h-44 sm:w-32'
                     }`}
                   >
                     <img
@@ -122,40 +115,33 @@ export function FoundersSection() {
                   'inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 0 38px rgba(244, 152, 188, 0.42), 0 18px 40px rgba(0, 0, 0, 0.45)',
               } as React.CSSProperties}
             >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h3 className="text-xl font-extrabold tracking-tight text-[#1E0B14] sm:text-2xl">
-                    {activeFounder.name}
-                  </h3>
+              <div>
+                <h3 className="text-xl font-extrabold tracking-tight text-[#1E0B14] sm:text-2xl">
+                  {activeFounder.name}
+                </h3>
+                {activeFounder.role && (
                   <p className="mt-0.5 text-xs font-semibold tracking-wide text-[#5C2D42] sm:text-sm">
                     {activeFounder.role}
                   </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleMailClick}
-                  aria-label={`Contact ${activeFounder.name}`}
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/65 bg-white/35 text-[#2B101D] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition hover:scale-105 hover:bg-white/55 focus:outline-none focus:ring-2 focus:ring-[#D96F98]"
-                >
-                  <Mail className="h-5 w-5" />
-                </button>
+                )}
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-[#381C2A] sm:text-[15px]">
-                {copiedNotice ? 'Studio contact ready — hello@cherrystudios.com' : activeFounder.bio}
+                {activeFounder.bio}
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                {activeFounder.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-full border border-white/55 bg-white/45 px-3.5 py-1 text-[11px] font-semibold text-[#230E18] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
+              {activeFounder.skills.length > 0 && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {activeFounder.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-white/55 bg-white/45 px-3.5 py-1 text-[11px] font-semibold text-[#230E18] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
