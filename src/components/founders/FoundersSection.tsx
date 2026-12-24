@@ -6,7 +6,7 @@ import { GlassSectionCard } from '@/components/layout/GlassSectionCard';
 import { FOUNDERS } from '@/data/founders';
 
 export function FoundersSection() {
-  const [selectedIndex, setSelectedIndex] = useState(2);
+  const [selectedIndex, setSelectedIndex] = useState(1);
 
   const activeFounder = FOUNDERS[selectedIndex];
 
