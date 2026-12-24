@@ -26,10 +26,10 @@ const GOLDEN_GLASS_STYLE: React.CSSProperties = {
 
 const GOLDEN_SHEET_STYLE: React.CSSProperties = {
   background:
-    'linear-gradient(145deg, rgba(44, 30, 10, 0.94) 0%, rgba(28, 19, 8, 0.96) 55%, rgba(18, 12, 6, 0.98) 100%)',
-  border: '1px solid rgba(248, 218, 146, 0.48)',
+    'linear-gradient(145deg, rgba(64, 24, 44, 0.94) 0%, rgba(38, 15, 28, 0.96) 55%, rgba(22, 10, 18, 0.98) 100%)',
+  border: '1px solid rgba(247, 192, 206, 0.44)',
   boxShadow:
-    'inset 0 1px 0 rgba(255, 240, 198, 0.28), 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(229, 185, 102, 0.16)',
+    'inset 0 1px 0 rgba(255, 224, 236, 0.28), 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(242, 165, 194, 0.18)',
   backdropFilter: 'blur(18px)',
   WebkitBackdropFilter: 'blur(18px)',
 };
@@ -173,7 +173,7 @@ export function GoldenNavbar() {
       ref={headerRef}
       className="golden-navbar-wrap pointer-events-none fixed inset-x-0 z-[60] flex flex-col items-center px-3 sm:px-[clamp(16px,3vw,48px)]"
     >
-      <div className="flex w-full max-w-[1760px] items-center justify-between gap-2.5 lg:px-[28px]">
+      <div className="relative z-10 flex w-full max-w-[1760px] items-center justify-between gap-2.5 lg:px-[28px]">
         {/* Top-left collapsible Cherry Studios navbar */}
         <nav
           aria-label="Primary studio navigation"
@@ -254,19 +254,11 @@ export function GoldenNavbar() {
                     tabIndex={navExpanded ? 0 : -1}
                     aria-current={isActive ? 'location' : undefined}
                     onClick={() => handleJump(item.id)}
-                    className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 ${
+                    className={`whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBE5A2]/60 ${
                       isActive
-                        ? 'text-[#261804] shadow-[0_2px_12px_rgba(248,218,146,0.45)]'
-                        : 'text-[#FBE5A2]/85 hover:bg-[#FBE5A2]/15 hover:text-[#FFF3C9]'
+                        ? 'border-[#F7A6C4]/75 bg-transparent text-[#FBE5A2]'
+                        : 'border-transparent text-[#FBE5A2]/85 hover:bg-[#FBE5A2]/15 hover:text-[#FFF3C9]'
                     }`}
-                    style={
-                      isActive
-                        ? {
-                            background:
-                              'linear-gradient(135deg, #FFF2C6 0%, #F5D27A 55%, #D9A74A 100%)',
-                          }
-                        : undefined
-                    }
                   >
                     {item.label}
                   </button>
@@ -363,63 +355,71 @@ export function GoldenNavbar() {
         </div>
       </div>
 
-      {/* Mobile collision-free golden dropdown disclosure for navigation */}
-      {navExpanded && (
-        <nav
-          id="mobile-nav-panel"
-          aria-label="Mobile page navigation"
-          className="pointer-events-auto mt-2.5 flex w-full max-w-sm flex-wrap items-center justify-center gap-1.5 rounded-3xl p-2 md:hidden"
-          style={GOLDEN_SHEET_STYLE}
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeId === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={isActive ? 'location' : undefined}
-                onClick={() => handleJump(item.id)}
-                className={`min-h-[38px] rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition active:scale-95 ${
-                  isActive
-                    ? 'text-[#261804] shadow-[0_2px_12px_rgba(248,218,146,0.45)]'
-                    : 'text-[#FBE5A2]/90 hover:bg-[#FBE5A2]/15'
-                }`}
-                style={
-                  isActive
-                    ? {
-                        background:
-                          'linear-gradient(135deg, #FFF2C6 0%, #F5D27A 55%, #D9A74A 100%)',
-                      }
-                    : undefined
-                }
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
+      {/* Mobile click-outside backdrop that closes either vertical mini-modal immediately */}
+      {(navExpanded || connectExpanded) && (
+        <div
+          aria-hidden="true"
+          onClick={() => {
+            navPill.setExpanded(false);
+            connectPill.setExpanded(false);
+          }}
+          className="pointer-events-auto fixed inset-0 z-0 bg-black/25 md:hidden"
+        />
       )}
 
-      {/* Mobile collision-free golden dropdown disclosure for Connect links */}
+      {/* Mobile compact vertical mini-modal for navigation (anchored under left pill) */}
+      {navExpanded && (
+        <div className="relative z-10 mt-2 flex w-full max-w-[1760px] justify-start md:hidden">
+          <nav
+            id="mobile-nav-panel"
+            aria-label="Mobile page navigation"
+            className="pointer-events-auto flex w-[176px] flex-col gap-1 rounded-2xl p-1.5"
+            style={GOLDEN_SHEET_STYLE}
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={isActive ? 'location' : undefined}
+                  onClick={() => handleJump(item.id)}
+                  className={`flex min-h-[40px] w-full items-center justify-center rounded-xl border px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition active:scale-95 ${
+                    isActive
+                      ? 'border-[#F7A6C4]/75 bg-transparent text-[#FBE5A2]'
+                      : 'border-transparent text-[#FBE5A2]/90 hover:bg-[#FBE5A2]/15'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      )}
+
+      {/* Mobile compact vertical mini-modal for Connect links (matches Cherry Studios nav modal aesthetic) */}
       {connectExpanded && (
-        <div
-          id="mobile-connect-panel"
-          aria-label="Mobile connect links"
-          className="pointer-events-auto mt-2.5 flex w-full max-w-xs items-center justify-center gap-2 rounded-3xl p-2 md:hidden"
-          style={GOLDEN_SHEET_STYLE}
-        >
-          {CONNECT_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => connectPill.setExpanded(false)}
-              className="flex min-h-[40px] flex-1 items-center justify-center rounded-full border border-[#F8DA92]/30 bg-[#FBE5A2]/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFF3C9] transition active:scale-95"
-            >
-              {link.label}
-            </a>
-          ))}
+        <div className="relative z-10 mt-2 flex w-full max-w-[1760px] justify-end md:hidden">
+          <div
+            id="mobile-connect-panel"
+            aria-label="Mobile connect links"
+            className="pointer-events-auto flex w-[156px] flex-col gap-1 rounded-2xl p-1.5"
+            style={GOLDEN_SHEET_STYLE}
+          >
+            {CONNECT_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => connectPill.setExpanded(false)}
+                className="flex min-h-[40px] w-full items-center justify-center rounded-xl px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FBE5A2]/90 transition hover:bg-[#FBE5A2]/15 hover:text-[#FFF3C9] active:scale-95"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
         </div>
       )}
     </div>
